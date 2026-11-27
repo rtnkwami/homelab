@@ -125,8 +125,8 @@ data "talos_machine_configuration" "bootstrap" {
   machine_type       = "controlplane"
   machine_secrets    = talos_machine_secrets.this.machine_secrets
   cluster_endpoint   = "https://${hcloud_load_balancer_network.this.ip}:6443"
-  talos_version      = local.versions.talos
-  kubernetes_version = local.versions.k8s
+  talos_version      = var.versions.talos
+  kubernetes_version = var.versions.k8s
   config_patches     = [for document in local.controlplane_configuration : yamlencode(document)]
 }
 
@@ -135,8 +135,8 @@ data "talos_machine_configuration" "controlplane" {
   machine_type       = "controlplane"
   machine_secrets    = talos_machine_secrets.this.machine_secrets
   cluster_endpoint   = "https://${hcloud_load_balancer_network.this.ip}:6443"
-  talos_version      = local.versions.talos
-  kubernetes_version = local.versions.k8s
+  talos_version      = var.versions.talos
+  kubernetes_version = var.versions.k8s
   config_patches = concat(
     [for document in local.controlplane_configuration : yamlencode(document)],
     [for manifest in local.talos_inline_manifests : yamlencode(manifest)]
@@ -190,7 +190,7 @@ data "talos_machine_configuration" "worker" {
   machine_type       = "worker"
   machine_secrets    = talos_machine_secrets.this.machine_secrets
   cluster_endpoint   = "https://${hcloud_load_balancer_network.this.ip}:6443"
-  talos_version      = local.versions.talos
-  kubernetes_version = local.versions.k8s
+  talos_version      = var.versions.talos
+  kubernetes_version = var.versions.k8s
   config_patches     = [for config in local.worker_configuration[each.key] : yamlencode(config)]
 }

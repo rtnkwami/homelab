@@ -61,7 +61,7 @@ resource "talos_cluster" "this" {
     hcloud_server_network.controlplane_2.ip
   ]
   client_configuration = talos_machine_secrets.this.client_configuration
-  kubernetes_version   = local.versions.k8s
+  kubernetes_version   = var.versions.k8s
 
   node     = hcloud_server_network.controlplane_0.ip
   endpoint = hcloud_load_balancer_network.this.ip
@@ -134,7 +134,7 @@ resource "terraform_data" "reconcile_inline_manifests" {
     environment = {
       TALOSCONFIG = var.talosconfig_path
     }
-    command = "talosctl upgrade-k8s -n ${hcloud_load_balancer_network.this.ip} --to ${local.versions.k8s}"
+    command = "talosctl upgrade-k8s -n ${hcloud_load_balancer_network.this.ip} --to ${var.versions.k8s}"
   }
 }
 
@@ -144,12 +144,12 @@ resource "terraform_data" "drain_outdated_k8s_nodes" {
     talos_cluster_kubeconfig.this,
     terraform_data.reconcile_inline_manifests
   ]
-  triggers_replace = [local.versions.k8s]
+  triggers_replace = [var.versions.k8s]
 
   provisioner "local-exec" {
     environment = {
       KUBECONFIG   = var.kubeconfig_path
-      KUBE_VERSION = local.versions.k8s
+      KUBE_VERSION = var.versions.k8s
     }
     command = "go run ./.bin/drain_nodes.go"
   }
@@ -160,12 +160,12 @@ resource "terraform_data" "drain_outdated_talos_nodes" {
     talos_cluster_kubeconfig.this,
     terraform_data.reconcile_inline_manifests
   ]
-  triggers_replace = [local.versions.talos]
+  triggers_replace = [var.versions.talos]
 
   provisioner "local-exec" {
     environment = {
       KUBECONFIG    = var.kubeconfig_path
-      TALOS_VERSION = local.versions.talos
+      TALOS_VERSION = var.versions.talos
     }
     command = "go run ./.bin/drain_nodes.go"
   }

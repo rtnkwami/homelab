@@ -3,8 +3,8 @@ data "helm_template" "cilium" {
   chart        = "cilium"
   repository   = "oci://quay.io/cilium/charts"
   namespace    = "kube-system"
-  version      = local.versions.cilium
-  kube_version = local.versions.k8s
+  version      = var.versions.cilium
+  kube_version = var.versions.k8s
 
   values = [
     yamlencode({

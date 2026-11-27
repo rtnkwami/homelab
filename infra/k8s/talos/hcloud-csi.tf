@@ -3,8 +3,8 @@ data "helm_template" "hcloud_csi" {
   chart = "hcloud-csi"
   repository = "https://charts.hetzner.cloud"
   namespace = "kube-system"
-  version = local.versions.hcloud_csi
-  kube_version = local.versions.k8s
+  version = var.versions.hcloud_csi
+  kube_version = var.versions.k8s
 
   # helm chart also installs a default storage class  
   values = [

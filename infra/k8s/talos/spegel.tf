@@ -4,7 +4,7 @@ data "helm_template" "spegel" {
   repository = "oci://ghcr.io/spegel-org/helm-charts"
   namespace = "spegel"
   create_namespace = true
-  version = local.versions.spegel
+  version = var.versions.spegel
   disable_webhooks = true
 
   values = [

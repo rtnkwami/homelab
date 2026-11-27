@@ -1,9 +1,9 @@
 locals {
-  talos_snapshot_name = "talos-${local.versions.talos}-tailscale"
+  talos_snapshot_name = "talos-${var.versions.talos}-tailscale"
 }
 
 data "talos_image_factory_extensions_versions" "this" {
-  talos_version = local.versions.talos
+  talos_version = var.versions.talos
   filters = {
     names = ["tailscale"]
   }
@@ -20,7 +20,7 @@ resource "talos_image_factory_schematic" "talos_tailscale" {
 }
 
 data "talos_image_factory_urls" "talos_tailscale" {
-  talos_version = local.versions.talos
+  talos_version = var.versions.talos
   schematic_id  = talos_image_factory_schematic.talos_tailscale.id
   platform      = "hcloud"
 }

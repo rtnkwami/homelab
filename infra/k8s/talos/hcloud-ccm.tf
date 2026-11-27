@@ -3,8 +3,8 @@ data "helm_template" "hcloud_ccm" {
   chart = "hcloud-cloud-controller-manager"
   repository   = "https://charts.hetzner.cloud"
   namespace = "kube-system"
-  version = local.versions.hcloud_ccm
-  kube_version = local.versions.k8s
+  version = var.versions.hcloud_ccm
+  kube_version = var.versions.k8s
 
   values = [
     yamlencode({

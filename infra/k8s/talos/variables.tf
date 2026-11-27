@@ -1,5 +1,5 @@
 variable "network_cidr" {
-  type = string
+  type    = string
   default = "10.128.0.0/16"
 }
 
@@ -12,11 +12,15 @@ variable "tailscale_authkey" {
 }
 
 variable "kubeconfig_path" {
-  type = string
+  type    = string
   default = ".config/kubeconfig"
 }
 
 variable "talosconfig_path" {
-  type = string
+  type    = string
   default = ".config/talosconfig"
+}
+
+variable "versions" {
+  type = map(string)
 }

@@ -12,8 +12,8 @@ data "helm_template" "cluster_autoscaler" {
   chart        = "cluster-autoscaler"
   repository   = "https://kubernetes.github.io/autoscaler"
   namespace    = "kube-system"
-  version      = local.versions.cluster_autoscaler
-  kube_version = local.versions.k8s
+  version      = var.versions.cluster_autoscaler
+  kube_version = var.versions.k8s
 
   values = [
     yamlencode({

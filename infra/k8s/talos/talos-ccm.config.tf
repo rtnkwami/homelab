@@ -3,8 +3,8 @@ data "helm_template" "talos_ccm" {
   chart = "talos-cloud-controller-manager"
   repository = "oci://ghcr.io/siderolabs/charts"
   namespace = "kube-system"
-  version = local.versions.talos_ccm
-  kube_version = local.versions.k8s
+  version = var.versions.talos_ccm
+  kube_version = var.versions.k8s
 
   values = [yamlencode({
     daemonSet = {

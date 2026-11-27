@@ -3,8 +3,8 @@ data "helm_template" "kube_metrics_server" {
   chart        = "metrics-server"
   repository   = "https://kubernetes-sigs.github.io/metrics-server"
   namespace    = "kube-system"
-  version      = local.versions.metrics_server
-  kube_version = local.versions.k8s
+  version      = var.versions.metrics_server
+  kube_version = var.versions.k8s
 
   values = [
     yamlencode({
