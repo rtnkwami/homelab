@@ -1,3 +1,11 @@
+data "aws_secretsmanager_secret" "talos_oidc_pki" {
+  name = "homelab/talos-oidc-pki"
+}
+
+data "aws_secretsmanager_secret_version" "talos_oidc_pki" {
+  secret_id = data.aws_secretsmanager_secret.talos_oidc_pki.id
+}
+
 locals {
   talos_inline_manifests = [
     local.hcloud_secret_manifest,
@@ -85,11 +93,11 @@ locals {
       apiVersion = "v1alpha1"
       kind       = "KubeServiceAccountConfig"
       issuer = {
-        issuerURL  = "https://${local._irsa_oidc_issuer}"
-        privateKey = tls_private_key.service_account_signing_key.private_key_pem
+        issuerURL  = "https://${local.oidc_issuer}"
+        privateKey = jsondecode(data.aws_secretsmanager_secret_version.talos_oidc_pki.secret_string)["private-key"]
       }
       accepted = {
-        audiences = [local._irsa_oidc_audience]
+        audiences = [local.oidc_audience]
       }
     },
     {

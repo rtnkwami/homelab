@@ -1,5 +1,12 @@
+data "aws_caller_identity" "current" {}
+
 locals {
   hcloud_zones = ["nbg1", "fsn1", "hel1"]
+
+  oidc_issuer     = "oidc.homelab.niovial.io"
+  oidc_audience   = "sts.amazonaws.com"
+  oidc_issuer_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/${local.oidc_issuer}"
+
   # NOTE: Network Configuration
 
   # This divides the Hetzner network into two parts, the first part is reserved for
