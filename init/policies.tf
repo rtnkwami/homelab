@@ -75,38 +75,6 @@ resource "aws_iam_policy" "talos_ci_permissions_boundary" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "AllowRoleTasks",
-        Effect = "Allow"
-        Action = [
-          "iam:GetRole",
-          "iam:DeleteRole",
-          "iam:UpdateRole",
-          "iam:GetPolicy",
-          "iam:CreatePolicy",
-          "iam:DeletePolicy",
-          "iam:GetPolicyVersion",
-          "iam:CreatePolicyVersion",
-          "iam:DeletePolicyVersion",
-          "iam:ListPolicyVersions",
-          "iam:ListPolicyTags",
-          "iam:ListAttachedRolePolicies",
-          "iam:ListRolePolicies",
-          "iam:GetRolePolicy",
-          "iam:ListRoleTags",
-          "iam:TagPolicy",
-          "iam:UntagPolicy",
-          "iam:TagRole",
-          "iam:UntagRole",
-          "iam:UpdateAssumeRolePolicy",
-        ]
-        Resource = "*"
-      },
-      {
-        Effect   = "Allow"
-        Action   = ["iam:PassRole"]
-        Resource = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/homelab/*"
-      },
-      {
         Sid    = "CreateOrChangeRoleWithBoundary"
         Effect = "Allow"
         Action = [
@@ -143,6 +111,43 @@ resource "aws_iam_policy" "talos_ci_permissions_boundary" {
         Sid      = "NoBoundaryRoleDelete"
         Effect   = "Deny"
         Action   = ["iam:DeleteRolePermissionsBoundary"]
+        Resource = "*"
+      },
+      {
+        Sid    = "AllowRoleTasks",
+        Effect = "Allow"
+        Action = [
+          "iam:GetRole",
+          "iam:DeleteRole",
+          "iam:UpdateRole",
+          "iam:GetPolicy",
+          "iam:CreatePolicy",
+          "iam:DeletePolicy",
+          "iam:GetPolicyVersion",
+          "iam:CreatePolicyVersion",
+          "iam:DeletePolicyVersion",
+          "iam:ListPolicyVersions",
+          "iam:ListPolicyTags",
+          "iam:ListAttachedRolePolicies",
+          "iam:ListRolePolicies",
+          "iam:GetRolePolicy",
+          "iam:ListRoleTags",
+          "iam:TagPolicy",
+          "iam:UntagPolicy",
+          "iam:TagRole",
+          "iam:UntagRole",
+          "iam:UpdateAssumeRolePolicy",
+        ]
+        Resource = "*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["iam:PassRole"]
+        Resource = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/homelab/*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["s3:*"]
         Resource = "*"
       }
     ]
