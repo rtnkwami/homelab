@@ -37,7 +37,7 @@ run = "tofu init -upgrade"
 dir = "infra/k8s/eks"
 run = """
   mkdir -p .config
-  tofu plan -out=.config/cluster.tfplan
+  tofu plan -out=.planfile
 """
 
 [tasks."talos:preview"]
