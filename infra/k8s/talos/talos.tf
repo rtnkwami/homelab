@@ -95,24 +95,12 @@ data "talos_client_configuration" "this" {
   endpoints = [hcloud_load_balancer_network.this.ip]
 }
 
-resource "local_sensitive_file" "talos_config" {
-  content         = data.talos_client_configuration.this.talos_config
-  filename        = var.talosconfig_path
-  file_permission = "0600"
-}
-
 resource "talos_cluster_kubeconfig" "this" {
   depends_on = [talos_cluster.this]
 
   client_configuration = talos_machine_secrets.this.client_configuration
   node                 = hcloud_server_network.controlplane_0.ip
   endpoint             = hcloud_load_balancer_network.this.ip
-}
-
-resource "local_sensitive_file" "kubeconfig" {
-  content         = talos_cluster_kubeconfig.this.kubeconfig_raw
-  filename        = var.kubeconfig_path
-  file_permission = "0600"
 }
 
 # NOTE: This resource causes "talosctl upgrade-k8s" to be run against the cluster when
@@ -124,8 +112,8 @@ resource "local_sensitive_file" "kubeconfig" {
 # As such this script is needed to run it manually.
 resource "terraform_data" "reconcile_inline_manifests" {
   depends_on = [
-    local_sensitive_file.talos_config,
-    talos_cluster.this
+    talos_cluster.this,
+    data.talos_client_configuration.this
   ]
   triggers_replace = [sha256(jsonencode(local.talos_inline_manifests))]
 
@@ -133,39 +121,17 @@ resource "terraform_data" "reconcile_inline_manifests" {
     environment = {
       TALOSCONFIG = var.talosconfig_path
     }
-    command = "talosctl upgrade-k8s -n ${hcloud_load_balancer_network.this.ip} --to ${var.versions.k8s}"
+    command = <<-EOT
+      set -e
+      
+      trap 'rm -rf /tmp/talosconfig' EXIT
+
+      echo "${data.talos_client_configuration.this.talos_config}" > /tmp/talosconfig
+
+      export TALOSCONFIG=/tmp/talosconfig
+
+      talosctl upgrade-k8s -n ${hcloud_load_balancer_network.this.ip} --to ${var.versions.k8s}
+    EOT
   }
 }
 
-# NOTE:
-resource "terraform_data" "drain_outdated_k8s_nodes" {
-  depends_on = [
-    talos_cluster_kubeconfig.this,
-    terraform_data.reconcile_inline_manifests
-  ]
-  triggers_replace = [var.versions.k8s]
-
-  provisioner "local-exec" {
-    environment = {
-      KUBECONFIG   = var.kubeconfig_path
-      KUBE_VERSION = var.versions.k8s
-    }
-    command = "go run ./.bin/drain_nodes.go"
-  }
-}
-
-resource "terraform_data" "drain_outdated_talos_nodes" {
-  depends_on = [
-    talos_cluster_kubeconfig.this,
-    terraform_data.reconcile_inline_manifests
-  ]
-  triggers_replace = [var.versions.talos]
-
-  provisioner "local-exec" {
-    environment = {
-      KUBECONFIG    = var.kubeconfig_path
-      TALOS_VERSION = var.versions.talos
-    }
-    command = "go run ./.bin/drain_nodes.go"
-  }
-}

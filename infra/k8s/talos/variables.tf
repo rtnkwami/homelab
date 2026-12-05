@@ -21,20 +21,10 @@ variable "controlplane_server_type" {
   type = string
 }
 
-variable "kubeconfig_path" {
-  type    = string
-  default = ".config/kubeconfig"
-}
-
-variable "talosconfig_path" {
-  type    = string
-  default = ".config/talosconfig"
-}
 
 variable "versions" {
   type = map(string)
 }
-
 
 # NOTE: Sensitive credentials
 
