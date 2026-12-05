@@ -27,7 +27,7 @@ data "talos_image_factory_urls" "this" {
 }
 
 resource "imager_image" "this" {
-  image_url    = data.talos_image_factory_urls.talos_tailscale.urls.disk_image
+  image_url    = data.talos_image_factory_urls.this.urls.disk_image
   architecture = "x86"
   location     = "hel1"
   description  = local.os_snapshot_label
