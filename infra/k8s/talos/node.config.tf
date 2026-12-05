@@ -67,6 +67,10 @@ locals {
       nodeIP = {
         validSubnets = [local.network_cidrs.controlplane]
       }
+      annotations = {
+        "tuppr.home-operations.com/factory-url" = "factory.talos.dev/hcloud-installer"
+        "tuppr.home-operations.com/schematic"   = talos_image_factory_schematic.this.id
+      }
     },
     {
       apiVersion = "v1alpha1"
@@ -101,9 +105,10 @@ locals {
       }
     },
     {
-      apiVersion                  = "v1alpha1"
-      kind                        = "KubeTalosAPIAccessConfig"
-      allowedRoles                = ["os:reader"]
+      apiVersion = "v1alpha1"
+      kind       = "KubeTalosAPIAccessConfig"
+      # NOTE: talos-ccm requires os:reader; tuppr requires os:admin
+      allowedRoles                = ["os:admin", "os:reader"]
       allowedKubernetesNamespaces = ["kube-system"]
     },
     {
@@ -186,6 +191,10 @@ locals {
         apiVersion = "v1alpha1"
         kind       = "KubeNodeConfig"
         labels     = pool.labels
+        annotations = {
+          "tuppr.home-operations.com/factory-url" = "factory.talos.dev/hcloud-installer"
+          "tuppr.home-operations.com/schematic"   = talos_image_factory_schematic.this.id
+        }
       }
     ]
   }

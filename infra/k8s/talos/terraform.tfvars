@@ -7,9 +7,10 @@ tailnet = "taildbf360.ts.net"
 controlplane_server_type = "cpx22"
 
 versions = {
-  talos              = "v1.14.2"
+  talos              = "v1.14.7"
   k8s                = "v1.36.1"
   hcloud_ccm         = "1.36.0"
+  tuppr              = "0.5.16"
   talos_ccm          = "0.5.8"
   hcloud_csi         = "2.23.0"
   cilium             = "1.20.1"

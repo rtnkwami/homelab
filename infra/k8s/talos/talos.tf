@@ -1,54 +1,60 @@
-locals {
-  cluster_name = "homelab"
-}
-
 resource "talos_machine_secrets" "this" {}
-
-ephemeral "talos_cluster_kubeconfig" "this" {
-  machine_secrets = talos_machine_secrets.this.machine_secrets
-  cluster_name    = local.cluster_name
-  endpoint        = "https://${hcloud_load_balancer_network.this.ip}:6443"
-}
 
 resource "talos_machine" "controlplane_0" {
   depends_on = [hcloud_server_network.controlplane_2]
 
-  client_configuration  = talos_machine_secrets.this.client_configuration
-  machine_configuration = data.talos_machine_configuration.controlplane.machine_configuration
-  # NOTE: talos_machine will upgrade control plane talos os if the talos version changes
-  image = data.talos_image_factory_urls.talos_tailscale.urls.installer
-  # NOTE: set this because talos_cluster handles k8s upgrades, while talos_machine handles talos upgrades
-  ignore_kubernetes_upgrade_drift = true
-  kubeconfig_wo                   = ephemeral.talos_cluster_kubeconfig.this.kubeconfig_raw
-
   node     = hcloud_server_network.controlplane_0.ip
   endpoint = "controlplane-1.${var.tailnet}"
+
+  client_configuration  = talos_machine_secrets.this.client_configuration
+  machine_configuration = data.talos_machine_configuration.controlplane.machine_configuration
+
+  # NOTE: Orginally, I used image here so that talos_machine would manage the
+  # OS of the nodes, however, since I will be using immutable clusters, this field
+  # is no longer needed.
+  image                           = data.talos_image_factory_urls.this.urls.installer
+  drain_on_upgrade                = false
+  ignore_kubernetes_upgrade_drift = true
+
+  lifecycle {
+    ignore_changes = [image]
+  }
 }
 
 resource "talos_machine" "controlplane_1" {
   depends_on = [talos_machine.controlplane_0]
 
-  client_configuration            = talos_machine_secrets.this.client_configuration
-  machine_configuration           = data.talos_machine_configuration.controlplane.machine_configuration
-  image                           = data.talos_image_factory_urls.talos_tailscale.urls.installer
-  ignore_kubernetes_upgrade_drift = true
-  kubeconfig_wo                   = ephemeral.talos_cluster_kubeconfig.this.kubeconfig_raw
-
   node     = hcloud_server_network.controlplane_1.ip
   endpoint = "controlplane-2.${var.tailnet}"
+
+  client_configuration  = talos_machine_secrets.this.client_configuration
+  machine_configuration = data.talos_machine_configuration.controlplane.machine_configuration
+
+  image                           = data.talos_image_factory_urls.this.urls.installer
+  drain_on_upgrade                = false
+  ignore_kubernetes_upgrade_drift = true
+
+  lifecycle {
+    ignore_changes = [image]
+  }
 }
 
 resource "talos_machine" "controlplane_2" {
   depends_on = [talos_machine.controlplane_1]
 
-  client_configuration            = talos_machine_secrets.this.client_configuration
-  machine_configuration           = data.talos_machine_configuration.controlplane.machine_configuration
-  image                           = data.talos_image_factory_urls.talos_tailscale.urls.installer
-  ignore_kubernetes_upgrade_drift = true
-  kubeconfig_wo                   = ephemeral.talos_cluster_kubeconfig.this.kubeconfig_raw
-
   node     = hcloud_server_network.controlplane_2.ip
   endpoint = "controlplane.${var.tailnet}"
+
+  client_configuration  = talos_machine_secrets.this.client_configuration
+  machine_configuration = data.talos_machine_configuration.controlplane.machine_configuration
+
+  image                           = data.talos_image_factory_urls.this.urls.installer
+  drain_on_upgrade                = false
+  ignore_kubernetes_upgrade_drift = true
+
+  lifecycle {
+    ignore_changes = [image]
+  }
 }
 
 resource "talos_cluster" "this" {
@@ -85,7 +91,7 @@ data "talos_cluster_health" "this" {
 }
 
 data "talos_client_configuration" "this" {
-  cluster_name         = local.cluster_name
+  cluster_name         = var.cluster_name
   client_configuration = talos_machine_secrets.this.client_configuration
   nodes = [
     hcloud_server_network.controlplane_0.ip,
