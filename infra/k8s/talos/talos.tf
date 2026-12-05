@@ -1,6 +1,5 @@
 locals {
   cluster_name = "homelab"
-  tailnet_dns  = "taildbf360.ts.net"
 }
 
 resource "talos_machine_secrets" "this" {}
@@ -23,7 +22,7 @@ resource "talos_machine" "controlplane_0" {
   kubeconfig_wo                   = ephemeral.talos_cluster_kubeconfig.this.kubeconfig_raw
 
   node     = hcloud_server_network.controlplane_0.ip
-  endpoint = "controlplane-1.${local.tailnet_dns}"
+  endpoint = "controlplane-1.${var.tailnet}"
 }
 
 resource "talos_machine" "controlplane_1" {
@@ -36,7 +35,7 @@ resource "talos_machine" "controlplane_1" {
   kubeconfig_wo                   = ephemeral.talos_cluster_kubeconfig.this.kubeconfig_raw
 
   node     = hcloud_server_network.controlplane_1.ip
-  endpoint = "controlplane-2.${local.tailnet_dns}"
+  endpoint = "controlplane-2.${var.tailnet}"
 }
 
 resource "talos_machine" "controlplane_2" {
@@ -49,7 +48,7 @@ resource "talos_machine" "controlplane_2" {
   kubeconfig_wo                   = ephemeral.talos_cluster_kubeconfig.this.kubeconfig_raw
 
   node     = hcloud_server_network.controlplane_2.ip
-  endpoint = "controlplane.${local.tailnet_dns}"
+  endpoint = "controlplane.${var.tailnet}"
 }
 
 resource "talos_cluster" "this" {

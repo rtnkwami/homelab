@@ -93,11 +93,11 @@ locals {
       apiVersion = "v1alpha1"
       kind       = "KubeServiceAccountConfig"
       issuer = {
-        issuerURL  = "https://${local.oidc_issuer}"
+        issuerURL  = "https://${var.oidc.issuer}"
         privateKey = jsondecode(data.aws_secretsmanager_secret_version.talos_oidc_pki.secret_string)["private-key"]
       }
       accepted = {
-        audiences = [local.oidc_audience]
+        audiences = var.oidc.audiences
       }
     },
     {
@@ -110,9 +110,9 @@ locals {
       machine = {
         certSANs = [
           hcloud_load_balancer_network.this.ip,
-          "controlplane.${local.tailnet_dns}",
-          "controlplane-1.${local.tailnet_dns}",
-          "controlplane-2.${local.tailnet_dns}"
+          "controlplane.${var.tailnet}",
+          "controlplane-1.${var.tailnet}",
+          "controlplane-2.${var.tailnet}"
         ]
       }
       cluster = {

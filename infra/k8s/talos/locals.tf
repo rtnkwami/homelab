@@ -1,20 +1,15 @@
 data "aws_caller_identity" "current" {}
 
 locals {
-  hcloud_zones = ["nbg1", "fsn1", "hel1"]
+  hcloud_zones    = ["nbg1", "fsn1", "hel1"]
+  oidc_issuer_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/${var.oidc.issuer}"
 
-  oidc_issuer     = "oidc.homelab.niovial.io"
-  oidc_audience   = "sts.amazonaws.com"
-  oidc_issuer_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/${local.oidc_issuer}"
-
-  # NOTE: Network Configuration
-
-  # This divides the Hetzner network into two parts, the first part is reserved for
+  # NOTE: This divides the Hetzner network into two parts, the first part is reserved for
   # Hetzner infrastructure and other infra unrelated to the k8s cluster
   network_cidrs = {
-    # NOTE: First half of hcloud network
+    # First half of hcloud network
     infra = cidrsubnet(var.network_cidr, 12, 0)
-    # NOTE: Second half of hcloud network used for k8s cluster
+    # Second half of hcloud network used for k8s cluster
     controlplane = cidrsubnet(var.network_cidr, 8, 128)
     app          = cidrsubnet(var.network_cidr, 8, 129)
     db           = cidrsubnet(var.network_cidr, 8, 130)
