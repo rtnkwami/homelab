@@ -39,5 +39,9 @@ resource "imager_image" "this" {
   timeouts {
     create = "10m"
   }
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
