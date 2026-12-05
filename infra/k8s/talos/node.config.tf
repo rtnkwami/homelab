@@ -26,7 +26,6 @@ locals {
       name       = "tailscale"
       environment = [
         "TS_AUTHKEY=${var.tailscale_authkey}",
-        "TS_HOSTNAME=controlplane",
         "TS_ROUTES=${local.network_cidrs.infra}",
       ]
     },
@@ -67,6 +66,10 @@ locals {
       nodeIP = {
         validSubnets = [local.network_cidrs.controlplane]
       }
+      annotations = {
+        "tuppr.home-operations.com/factory-url" = "factory.talos.dev/hcloud-installer"
+        "tuppr.home-operations.com/schematic"   = talos_image_factory_schematic.this.id
+      }
     },
     {
       apiVersion = "v1alpha1"
@@ -93,27 +96,23 @@ locals {
       apiVersion = "v1alpha1"
       kind       = "KubeServiceAccountConfig"
       issuer = {
-        issuerURL  = "https://${local.oidc_issuer}"
+        issuerURL  = "https://${var.oidc.issuer}"
         privateKey = jsondecode(data.aws_secretsmanager_secret_version.talos_oidc_pki.secret_string)["private-key"]
       }
       accepted = {
-        audiences = [local.oidc_audience]
+        audiences = var.oidc.audiences
       }
     },
     {
-      apiVersion                  = "v1alpha1"
-      kind                        = "KubeTalosAPIAccessConfig"
-      allowedRoles                = ["os:reader"]
+      apiVersion = "v1alpha1"
+      kind       = "KubeTalosAPIAccessConfig"
+      # NOTE: talos-ccm requires os:reader; tuppr requires os:admin
+      allowedRoles                = ["os:admin", "os:reader"]
       allowedKubernetesNamespaces = ["kube-system"]
     },
     {
       machine = {
-        certSANs = [
-          hcloud_load_balancer_network.this.ip,
-          "controlplane.${local.tailnet_dns}",
-          "controlplane-1.${local.tailnet_dns}",
-          "controlplane-2.${local.tailnet_dns}"
-        ]
+        certSANs = [hcloud_load_balancer_network.this.ip]
       }
       cluster = {
         externalCloudProvider = {
@@ -129,7 +128,7 @@ locals {
 
 # NOTE:: 
 data "talos_machine_configuration" "bootstrap" {
-  cluster_name       = local.cluster_name
+  cluster_name       = var.cluster_name
   machine_type       = "controlplane"
   machine_secrets    = talos_machine_secrets.this.machine_secrets
   cluster_endpoint   = "https://${hcloud_load_balancer_network.this.ip}:6443"
@@ -139,7 +138,7 @@ data "talos_machine_configuration" "bootstrap" {
 }
 
 data "talos_machine_configuration" "controlplane" {
-  cluster_name       = local.cluster_name
+  cluster_name       = var.cluster_name
   machine_type       = "controlplane"
   machine_secrets    = talos_machine_secrets.this.machine_secrets
   cluster_endpoint   = "https://${hcloud_load_balancer_network.this.ip}:6443"
@@ -186,6 +185,10 @@ locals {
         apiVersion = "v1alpha1"
         kind       = "KubeNodeConfig"
         labels     = pool.labels
+        annotations = {
+          "tuppr.home-operations.com/factory-url" = "factory.talos.dev/hcloud-installer"
+          "tuppr.home-operations.com/schematic"   = talos_image_factory_schematic.this.id
+        }
       }
     ]
   }
@@ -194,7 +197,7 @@ locals {
 data "talos_machine_configuration" "worker" {
   for_each = { for pool in local._autoscaler_nodepools : pool.name => pool }
 
-  cluster_name       = local.cluster_name
+  cluster_name       = var.cluster_name
   machine_type       = "worker"
   machine_secrets    = talos_machine_secrets.this.machine_secrets
   cluster_endpoint   = "https://${hcloud_load_balancer_network.this.ip}:6443"

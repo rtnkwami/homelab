@@ -22,12 +22,12 @@ module "aws_controllers_k8s_role" {
   trust_policy_conditions = [
     {
       test     = "StringEquals"
-      variable = "${local.oidc_issuer}:aud"
-      values   = [local.oidc_audience]
+      variable = "${var.oidc.issuer}:aud"
+      values   = var.oidc.audiences
     },
     {
       test     = "StringLike"
-      variable = "${local.oidc_issuer}:sub"
+      variable = "${var.oidc.issuer}:sub"
       values   = ["system:serviceaccount:ack-system:*"]
     }
   ]

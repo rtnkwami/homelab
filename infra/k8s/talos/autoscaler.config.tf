@@ -125,7 +125,7 @@ locals {
         config = base64encode(
           jsonencode({
             imagesForArch = {
-              amd64 = tostring(imager_image.talos_tailscale.image_id)
+              amd64 = tostring(imager_image.this.image_id)
             }
             nodeConfigs = {
               for pool in local._autoscaler_nodepools : pool.name => {
