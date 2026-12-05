@@ -118,9 +118,6 @@ resource "terraform_data" "reconcile_inline_manifests" {
   triggers_replace = [sha256(jsonencode(local.talos_inline_manifests))]
 
   provisioner "local-exec" {
-    environment = {
-      TALOSCONFIG = var.talosconfig_path
-    }
     command = <<-EOT
       set -e
       
