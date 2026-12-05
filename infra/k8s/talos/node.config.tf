@@ -129,7 +129,7 @@ locals {
 
 # NOTE:: 
 data "talos_machine_configuration" "bootstrap" {
-  cluster_name       = local.cluster_name
+  cluster_name       = var.cluster_name
   machine_type       = "controlplane"
   machine_secrets    = talos_machine_secrets.this.machine_secrets
   cluster_endpoint   = "https://${hcloud_load_balancer_network.this.ip}:6443"
@@ -139,7 +139,7 @@ data "talos_machine_configuration" "bootstrap" {
 }
 
 data "talos_machine_configuration" "controlplane" {
-  cluster_name       = local.cluster_name
+  cluster_name       = var.cluster_name
   machine_type       = "controlplane"
   machine_secrets    = talos_machine_secrets.this.machine_secrets
   cluster_endpoint   = "https://${hcloud_load_balancer_network.this.ip}:6443"
@@ -194,7 +194,7 @@ locals {
 data "talos_machine_configuration" "worker" {
   for_each = { for pool in local._autoscaler_nodepools : pool.name => pool }
 
-  cluster_name       = local.cluster_name
+  cluster_name       = var.cluster_name
   machine_type       = "worker"
   machine_secrets    = talos_machine_secrets.this.machine_secrets
   cluster_endpoint   = "https://${hcloud_load_balancer_network.this.ip}:6443"
