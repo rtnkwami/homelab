@@ -13,7 +13,7 @@ resource "helm_release" "tuppr" {
   name       = "tuppr"
   chart      = "tuppr"
   repository = "oci://ghcr.io/home-operations/charts"
-  version    = ""
+  version    = var.versions.tuppr
   namespace  = "kube-system"
 
   values = [
