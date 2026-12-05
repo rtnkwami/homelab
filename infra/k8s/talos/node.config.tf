@@ -26,7 +26,6 @@ locals {
       name       = "tailscale"
       environment = [
         "TS_AUTHKEY=${var.tailscale_authkey}",
-        "TS_HOSTNAME=controlplane",
         "TS_ROUTES=${local.network_cidrs.infra}",
       ]
     },
@@ -113,12 +112,7 @@ locals {
     },
     {
       machine = {
-        certSANs = [
-          hcloud_load_balancer_network.this.ip,
-          "controlplane.${var.tailnet}",
-          "controlplane-1.${var.tailnet}",
-          "controlplane-2.${var.tailnet}"
-        ]
+        certSANs = [hcloud_load_balancer_network.this.ip]
       }
       cluster = {
         externalCloudProvider = {

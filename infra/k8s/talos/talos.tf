@@ -4,7 +4,7 @@ resource "talos_machine" "controlplane_0" {
   depends_on = [hcloud_server_network.controlplane_2]
 
   node     = hcloud_server_network.controlplane_0.ip
-  endpoint = "controlplane-1.${var.tailnet}"
+  endpoint = hcloud_load_balancer_network.this.ip
 
   client_configuration  = talos_machine_secrets.this.client_configuration
   machine_configuration = data.talos_machine_configuration.controlplane.machine_configuration
@@ -25,7 +25,7 @@ resource "talos_machine" "controlplane_1" {
   depends_on = [talos_machine.controlplane_0]
 
   node     = hcloud_server_network.controlplane_1.ip
-  endpoint = "controlplane-2.${var.tailnet}"
+  endpoint = hcloud_load_balancer_network.this.ip
 
   client_configuration  = talos_machine_secrets.this.client_configuration
   machine_configuration = data.talos_machine_configuration.controlplane.machine_configuration
@@ -43,7 +43,7 @@ resource "talos_machine" "controlplane_2" {
   depends_on = [talos_machine.controlplane_1]
 
   node     = hcloud_server_network.controlplane_2.ip
-  endpoint = "controlplane.${var.tailnet}"
+  endpoint = hcloud_load_balancer_network.this.ip
 
   client_configuration  = talos_machine_secrets.this.client_configuration
   machine_configuration = data.talos_machine_configuration.controlplane.machine_configuration
