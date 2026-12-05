@@ -1,5 +1,7 @@
 resource "aws_secretsmanager_secret" "talosconfig" {
-  name = "homelab/talosconfig"
+  depends_on              = [talos_cluster.this]
+  name                    = "talosconfig"
+  recovery_window_in_days = 0
 }
 
 resource "aws_secretsmanager_secret_version" "talosconfig" {
@@ -9,7 +11,9 @@ resource "aws_secretsmanager_secret_version" "talosconfig" {
 }
 
 resource "aws_secretsmanager_secret" "kubeconfig" {
-  name = "homelab/kubeconfig"
+  depends_on              = [talos_cluster.this]
+  name                    = "kubeconfig"
+  recovery_window_in_days = 0
 }
 
 resource "aws_secretsmanager_secret_version" "kubeconfig" {
