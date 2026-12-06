@@ -209,7 +209,7 @@ spec:
               vmcluster:
                 enabled: true
                 spec:
-                  requestsLoadbBalancer:
+                  requestsLoadBalancer:
                     enabled: true
                     spec:
                       replicaCount: 2
