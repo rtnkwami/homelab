@@ -30,7 +30,8 @@ spec:
         namespace: vm-system
       spec:
         releaseName: vm-operator
-        createNamespace: true
+        install:
+          createNamespace: true
         interval: 3m
         driftDetection:
           mode: enabled
