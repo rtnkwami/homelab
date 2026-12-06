@@ -49,6 +49,32 @@ spec:
           global:
             scrapeInterval: 15s
 
+          telemetryServices:
+            node-exporter:
+              deploy: true
+            kube-state-metrics:
+              deploy: true
+
+          alloy-operator:
+            replicaCount: 2
+            podDisruptionBudget:
+              minAvailable: 1
+            nodeSelector:
+              node.niovial.io/pool: system
+            tolerations:
+              - key: node.niovial.io/pool
+                operator: Equal
+                value: system
+            topologySpreadConstraints:
+              - topologyKey: "topology.kubernetes.io/zone"
+                maxSkew: 1
+                minDomains: 2
+                whenUnsatisfiable: DoNotSchedule
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: alloy-operator
+                matchLabelKeys: ["pod-template-hash"]
+
           collectors:
             metrics-collector:
               presets: ["statefulset", "clustered"]
@@ -77,10 +103,6 @@ spec:
             enabled: true
             collector: metrics-collector
             destinations: [vm-primary, vm-replica]
-            kube-state-metrics:
-              labelMatchers:
-                app.kubernetes.io/name: kube-state-metrics
-              namespace: vm-monitoring
             controlPlane:
               enabled: true
 
@@ -88,10 +110,6 @@ spec:
             enabled: true
             collector: metrics-collector
             destinations: [vm-primary, vm-replica]
-            linuxHosts:
-              enabled: true
-              labelMatchers:
-                app.kubernetes.io/name: prometheus-node-exporter
 
           clusterEvents:
             enabled: true
