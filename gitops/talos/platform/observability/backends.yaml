@@ -24,6 +24,52 @@ spec:
         annotations:
           fluxcd.controlplane.io/prune: disabled
 
+    - apiVersion: operator.victoriametrics.com/v1beta1
+      kind: VMAuth
+      metadata:
+        name: vmsingle
+        namespace: vm-monitoring
+      spec:
+        port: "8427"
+        unauthorizedUserAccessSpec:
+          targetRefs:
+            - static:
+                urls:
+                  - http://vmsingle-vm-primary-vmks.vm-monitoring.svc:8428
+                  - http://vmsingle-vm-replica-vmks.vm-monitoring.svc:8428
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 256Mi
+        hpa:
+          minReplicas: 2
+          maxReplicas: 6
+
+    - apiVersion: operator.victoriametrics.com/v1beta1
+      kind: VMAuth
+      metadata:
+        name: vlsingle
+        namespace: vm-monitoring
+      spec:
+        port: "8427"
+        unauthorizedUserAccessSpec:
+          targetRefs:
+            - static:
+                urls:
+                  - http://vlsingle-vm-primary-vmks.vm-monitoring.svc:9428
+                  - http://vlsingle-vm-replica-vmks.vm-monitoring.svc:9428
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 256Mi
+        hpa:
+          minReplicas: 2
+          maxReplicas: 6
+
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
       metadata:
@@ -52,6 +98,20 @@ spec:
           grafana:
             plugins:
               - victoriametrics-logs-datasource
+
+          defaultDatasources:
+            extra:
+              - name: VictoriaMetrics (HA)
+                type: prometheus
+                access: proxy
+                uid: VictoriaMetricsHA
+                url: http://vmauth-vmsingle.vm-monitoring.svc:8427
+
+              - name: VictoriaLogs (HA)
+                type: victoriametrics-logs-datasource
+                access: proxy
+                uid: VictoriaLogsHA
+                url: http://vmauth-vlsingle.vm-monitoring.svc:8427
 
           # NOTE: Alloy replaces vmagent
           vmagent:
