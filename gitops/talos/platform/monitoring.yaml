@@ -159,8 +159,8 @@ spec:
                 destinations: ["vmcluster"]
                 linuxHosts:
                   enabled: true
-                labelMatchers:
-                  app.kubernetes.io/name: prometheus-node-exporter
+                  labelMatchers:
+                    app.kubernetes.io/name: prometheus-node-exporter
               clusterEvents:
                 enabled: true
                 collector: events-collector
