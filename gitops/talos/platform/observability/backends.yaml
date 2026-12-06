@@ -61,7 +61,9 @@ spec:
             namespaceOverride: vm-node
             vmScrape:
               spec:
-                namespaceSelector: vm-node
+                namespaceSelector:
+                  matchNames:
+                    - vm-node
 
           vmsingle:
             spec:
