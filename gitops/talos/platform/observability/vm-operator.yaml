@@ -14,7 +14,7 @@ spec:
       ready: true
   resources:
     - apiVersion: v1
-      kind: namespace
+      kind: Namespace
       metadata:
         name: vm-system
         annotations:
