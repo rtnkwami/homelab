@@ -79,7 +79,7 @@ spec:
             metrics-collector:
               presets: ["statefulset", "clustered"]
               controller:
-                replicas: 3
+                replicas: 2
             logs-collector:
               presets: ["daemonset", "filesystem-log-reader"]
             events-collector:
@@ -88,10 +88,10 @@ spec:
           destinations:
             vm-primary:
               type: prometheus
-              url: http://vm-single-vm-primary-vmks.vm-monitoring.svc.cluster.local:8428/api/v1/write
+              url: http://vmsingle-primary.vm-monitoring.svc.cluster.local:8428/api/v1/write
             vm-replica:
               type: prometheus
-              url: http://vm-single-vm-replica-vmks.vm-monitoring.svc.cluster.local:8428/api/v1/write
+              url: http://vmsingle-replica.vm-monitoring.svc.cluster.local:8428/api/v1/write
             vl-primary:
               type: loki
               url: http://vl-single-vm-primary-vmks.monitoring.svc.cluster.local:9428/insert/loki/api/v1/push
@@ -103,6 +103,8 @@ spec:
             enabled: true
             collector: metrics-collector
             destinations: [vm-primary, vm-replica]
+            kube-state-metrics:
+              enabled: true
             controlPlane:
               enabled: true
 
@@ -110,6 +112,8 @@ spec:
             enabled: true
             collector: metrics-collector
             destinations: [vm-primary, vm-replica]
+            linuxHosts:
+              enabled: true
 
           clusterEvents:
             enabled: true

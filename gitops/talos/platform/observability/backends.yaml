@@ -27,7 +27,7 @@ spec:
     - apiVersion: operator.victoriametrics.com/v1beta1
       kind: VMSingle
       metadata:
-        name: victoria-metrics-primary
+        name: primary
         namespace: vm-monitoring
       spec:
         port: "8428"
@@ -43,7 +43,7 @@ spec:
     - apiVersion: operator.victoriametrics.com/v1beta1
       kind: VMSingle
       metadata:
-        name: victoria-metrics-replica
+        name: replica
         namespace: vm-monitoring
       spec:
         port: "8428"
