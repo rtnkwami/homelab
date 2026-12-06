@@ -10,11 +10,11 @@ spec:
   defaultValues:
     accountId: "913509421780"
     region: us-east-1
-    
+
     clusterName: homelab
 
-    clusterOIDC: s3.us-east-1.amazonaws.com/niovial-homelab-oidc
-    
+    clusterOIDC: oidc.homelab.niovial.io
+
     letsEncrypt:
       environment: staging
       email: cert-alerts@niovial.io
