@@ -43,7 +43,7 @@ spec:
         affinity:
           podAntiAffinity:
             requiredDuringSchedulingIgnoredDuringExecution:
-              - topologyKey: kubernetes.io/hostname
+              - topologyKey: topology.kubernetes.io/zone
                 labelSelector:
                   matchLabels:
                     app.kubernetes.io/name: vmsingle
@@ -67,7 +67,7 @@ spec:
         affinity:
           podAntiAffinity:
             requiredDuringSchedulingIgnoredDuringExecution:
-              - topologyKey: kubernetes.io/hostname
+              - topologyKey: topology.kubernetes.io/zone
                 labelSelector:
                   matchLabels:
                     app.kubernetes.io/name: vmsingle
