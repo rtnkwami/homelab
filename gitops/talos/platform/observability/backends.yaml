@@ -25,6 +25,30 @@ spec:
           fluxcd.controlplane.io/prune: disabled
 
     - apiVersion: operator.victoriametrics.com/v1beta1
+      kind: VMAuth
+      metadata:
+        name: metrics-ha
+        namespace: vm-monitoring
+      spec:
+        port: "8427"
+        unauthorizedUserAccessSpec:
+          targetRefs:
+            - static:
+                urls:
+                  - http://vmsingle-primary.vm-monitoring.svc.cluster.local:8428
+                  - http://vmsingle-replica.vm-monitoring.svc.cluster.local:8428
+              load_balancing_policy: first_available
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 256Mi
+        hpa:
+          minReplicas: 2
+          maxReplicas: 6
+
+    - apiVersion: operator.victoriametrics.com/v1beta1
       kind: VMSingle
       metadata:
         name: primary
