@@ -1,0 +1,104 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: victoria-metrics
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: 3m
+spec:
+  resources:
+    - apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: vm-node
+        labels:
+          pod-security.kubernetes.io/enforce: privileged
+        annotations:
+          fluxcd.controlplane.io/prune: disabled
+
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: HelmRepository
+      metadata:
+        name: k8s-monitoring
+        namespace: vm-node
+      spec:
+        interval: 30m
+        type: oci
+        url: oci://ghcr.io/grafana/helm-charts
+
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: k8s-monitoring
+        namespace: vm-node
+      spec:
+        releaseName: alloy
+        interval: 3m
+        driftDetection:
+          mode: enabled
+        chart:
+          spec:
+            chart: k8s-monitoring
+            version: "4.6.2"
+            sourceRef:
+              kind: HelmRepository
+              name: k8s-monitoring
+        values:
+          cluster:
+            name: homelab
+          global:
+            scrapeInterval: 15s
+
+          collectors:
+            metrics-collector:
+              presets: ["statefulset", "clustered"]
+              controller:
+                replicas: 3
+            logs-collector:
+              presets: ["daemonset", "filesystem-log-reader"]
+            events-collector:
+              presets: ["singleton"]
+
+          destinations:
+            vm-primary:
+              type: prometheus
+              url: http://vm-single-vm-primary-vmks.vm-monitoring.svc.cluster.local:8428/api/v1/write
+            vm-replica:
+              type: prometheus
+              url: http://vm-single-vm-replica-vmks.vm-monitoring.svc.cluster.local:8428/api/v1/write
+            vl-primary:
+              type: loki
+              url: http://vl-single-vm-primary-vmks.monitoring.svc.cluster.local:9428/insert/loki/api/v1/push
+            vl-replica:
+              type: loki
+              url: http://vl-single-vm-replica-vmks.monitoring.svc.cluster.local:9428/insert/loki/api/v1/push
+
+          clusterMetrics:
+            enabled: true
+            collector: metrics-collector
+            destinations: [vm-primary, vm-replica]
+            kube-state-metrics:
+              labelMatchers:
+                app.kubernetes.io/name: kube-state-metrics
+              namespace: vm-monitoring
+            controlPlane:
+              enabled: true
+
+          hostMetrics:
+            enabled: true
+            collector: metrics-collector
+            destinations: [vm-primary, vm-replica]
+            linuxHosts:
+              enabled: true
+              labelMatchers:
+                app.kubernetes.io/name: prometheus-node-exporter
+
+          clusterEvents:
+            enabled: true
+            collector: events-collector
+            destinations: [vl-primary, vl-replica]
+
+          podLogsViaLoki:
+            enabled: true
+            collector: logs-collector
+            destinations: [vl-primary, vl-replica]

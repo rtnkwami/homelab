@@ -1,0 +1,70 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: victoria-metrics-operator
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: 3m
+spec:
+  dependsOn:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: cert-manager
+      namespace: cert-manager
+      ready: true
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: HelmRepository
+      metadata:
+        name: victoria-metrics
+        namespace: vm-system
+      spec:
+        interval: 30m
+        type: oci
+        url: oci://ghcr.io/victoriametrics/helm-charts/
+
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: victoria-metrics-operator
+        namespace: vm-system
+      spec:
+        releaseName: vm-operator
+        createNamespace: true
+        interval: 3m
+        driftDetection:
+          mode: enabled
+        chart:
+          spec:
+            chart: victoria-metrics-operator
+            version: "0.67.x"
+            sourceRef:
+              kind: HelmRepository
+              name: victoria-metrics
+            interval: 15m
+        values:
+          nodeSelector:
+            node.niovial.io/pool: system
+          tolerations:
+            - key: node.niovial.io/pool
+              operator: Equal
+              value: system
+          admissionWebhooks:
+            certManager:
+              enabled: true
+          crds:
+            cleanup:
+              enabled: true
+          replicaCount: 2
+          podDisruptionBudget:
+            enabled: true
+            minAvailable: 1
+          topologySpreadConstraints:
+            - topologyKey: "topology.kubernetes.io/zone"
+              maxSkew: 1
+              minDomains: 2
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: victoria-metrics-operator
+              matchLabelKeys: ["pod-template-hash"]
