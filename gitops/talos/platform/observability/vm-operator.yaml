@@ -13,6 +13,13 @@ spec:
       namespace: cert-manager
       ready: true
   resources:
+    - apiVersion: v1
+      kind: namespace
+      metadata:
+        name: vm-system
+        annotations:
+          fluxcd.controlplane.io/prune: disabled
+
     - apiVersion: source.toolkit.fluxcd.io/v1
       kind: HelmRepository
       metadata:
@@ -30,9 +37,6 @@ spec:
         namespace: vm-system
       spec:
         releaseName: vm-operator
-        targetNamespace: vm-system
-        install:
-          createNamespace: true
         interval: 3m
         driftDetection:
           mode: enabled
