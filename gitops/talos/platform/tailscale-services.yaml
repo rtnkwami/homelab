@@ -34,6 +34,6 @@ spec:
           - "grafana.internal.niovial.io"
         rules:
           - backendRefs:
-              - name: vm-stack-grafana
+              - name: vm-primary-grafana
                 port: 80
 
