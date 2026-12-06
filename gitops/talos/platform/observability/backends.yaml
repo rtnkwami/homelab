@@ -30,6 +30,7 @@ spec:
         name: primary
         namespace: vm-monitoring
       spec:
+        removePvcAfterDelete: true
         port: "8428"
         retentionPeriod: "1"
         replicaCount: 1
@@ -53,6 +54,7 @@ spec:
         name: replica
         namespace: vm-monitoring
       spec:
+        removePvcAfterDelete: true
         port: "8428"
         retentionPeriod: "1"
         replicaCount: 1
