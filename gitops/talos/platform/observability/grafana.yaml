@@ -55,6 +55,7 @@ spec:
             labels:
               dashboards: grafana
           spec:
+            version: 13.3.0
             httpRoute:
               spec:
                 parentRefs:
