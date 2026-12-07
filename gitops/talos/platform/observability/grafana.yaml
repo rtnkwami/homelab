@@ -34,12 +34,20 @@ spec:
               kind: HelmRepository
               name: grafana
         values:
+          plugins:
+            - victoriametrics-logs-datasource
+
           datasources:
             datasources.yaml:
               apiVersion: 1
               datasources:
                 - name: VictoriaMetrics
                   type: prometheus
-                  url: "http://vmauth-metrics-ha.vm-monitoring.svc.cluster.local:8427"
+                  url: http://vmauth-metrics-ha.vm-monitoring.svc.cluster.local:8427
                   access: proxy
                   isDefault: true
+
+                - name: VictoriaLogs
+                  type: victoriametrics-logs-datasource
+                  url: http://vmauth-logs-ha.vm-monitoring.svc.cluster.local:8427
+                  access: proxy

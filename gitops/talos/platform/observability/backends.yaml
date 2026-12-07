@@ -59,7 +59,6 @@ spec:
         removePvcAfterDelete: true
         port: "8428"
         retentionPeriod: "1"
-        replicaCount: 1
         storage:
           accessModes:
             - ReadWriteOnce
@@ -83,7 +82,6 @@ spec:
         removePvcAfterDelete: true
         port: "8428"
         retentionPeriod: "1"
-        replicaCount: 1
         storage:
           accessModes:
             - ReadWriteOnce
@@ -98,184 +96,72 @@ spec:
                   matchLabels:
                     app.kubernetes.io/name: vmsingle
 
-# - apiVersion: operator.victoriametrics.com/v1beta1
-#   kind: VMAuth
-#   metadata:
-#     name: vmsingle
-#     namespace: vm-monitoring
-#   spec:
-#     port: "8427"
-#     unauthorizedUserAccessSpec:
-#       targetRefs:
-#         - static:
-#             urls:
-#               - http://vmsingle-vm-primary-vmks.vm-monitoring.svc:8428
-#               - http://vmsingle-vm-replica-vmks.vm-monitoring.svc:8428
-#     resources:
-#       requests:
-#         cpu: 100m
-#         memory: 256Mi
-#       limits:
-#         memory: 256Mi
-#     hpa:
-#       minReplicas: 2
-#       maxReplicas: 6
-#
-# - apiVersion: operator.victoriametrics.com/v1beta1
-#   kind: VMAuth
-#   metadata:
-#     name: vlsingle
-#     namespace: vm-monitoring
-#   spec:
-#     port: "8427"
-#     unauthorizedUserAccessSpec:
-#       targetRefs:
-#         - static:
-#             urls:
-#               - http://vlsingle-vm-primary-vmks.vm-monitoring.svc:9428
-#               - http://vlsingle-vm-replica-vmks.vm-monitoring.svc:9428
-#     resources:
-#       requests:
-#         cpu: 100m
-#         memory: 256Mi
-#       limits:
-#         memory: 256Mi
-#     hpa:
-#       minReplicas: 2
-#       maxReplicas: 6
-#
-# - apiVersion: helm.toolkit.fluxcd.io/v2
-#   kind: HelmRelease
-#   metadata:
-#     name: victoria-metrics-stack-primary
-#     namespace: vm-monitoring
-#   spec:
-#     releaseName: vm-primary
-#     interval: 3m
-#     driftDetection:
-#       mode: enabled
-#     chart:
-#       spec:
-#         chart: victoria-metrics-k8s-stack
-#         version: "0.99.1"
-#         sourceRef:
-#           kind: HelmRepository
-#           name: victoria-metrics
-#           namespace: vm-system
-#         interval: 15m
-#     values:
-#       nameOverride: vmks
-#
-#       victoria-metrics-operator:
-#         enabled: false
-#
-#       grafana:
-#         plugins:
-#           - victoriametrics-logs-datasource
-#
-#       defaultDatasources:
-#         extra:
-#           - name: VictoriaMetrics (HA)
-#             type: prometheus
-#             access: proxy
-#             uid: VictoriaMetricsHA
-#             url: http://vmauth-vmsingle.vm-monitoring.svc:8427
-#
-#           - name: VictoriaLogs (HA)
-#             type: victoriametrics-logs-datasource
-#             access: proxy
-#             uid: VictoriaLogsHA
-#             url: http://vmauth-vlsingle.vm-monitoring.svc:8427
-#
-#       # NOTE: Alloy replaces vmagent
-#       vmagent:
-#         enabled: false
-#
-#       prometheus-node-exporter:
-#         namespaceOverride: vm-node
-#         vmScrape:
-#           spec:
-#             namespaceSelector:
-#               matchNames:
-#                 - vm-node
-#
-#       vmsingle:
-#         spec:
-#           removePvcAfterDelete: true
-#           affinity:
-#             podAntiAffinity:
-#               requiredDuringSchedulingIgnoredDuringExecution:
-#                 - topologyKey: kubernetes.io/hostname
-#                   labelSelector:
-#                     matchLabels:
-#                       app.kubernetes.io/name: vmsingle
-#                       app.kubernetes.io/instance: vm-replica
-#
-#       vlsingle:
-#         enabled: true
-#         spec:
-#           affinity:
-#             podAntiAffinity:
-#               requiredDuringSchedulingIgnoredDuringExecution:
-#                 - topologyKey: kubernetes.io/hostname
-#                   labelSelector:
-#                     matchLabels:
-#                       app.kubernetes.io/name: vlsingle
-#                       app.kubernetes.io/instance: vm-replica
-#
-#                 - topologyKey: topology.kubernetes.io/zone
-#                   labelSelector:
-#                     matchLabels:
-#                       app.kubernetes.io/name: vmsingle
-#                       app.kubernetes.io/instance: vm-primary
-#
-# - apiVersion: helm.toolkit.fluxcd.io/v2
-#   kind: HelmRelease
-#   metadata:
-#     name: victoria-metrics-stack-replica
-#     namespace: vm-monitoring
-#   spec:
-#     releaseName: vm-replica
-#     interval: 3m
-#     driftDetection:
-#       mode: enabled
-#     chart:
-#       spec:
-#         chart: victoria-metrics-k8s-stack
-#         version: "0.99.1"
-#         sourceRef:
-#           kind: HelmRepository
-#           name: victoria-metrics
-#           namespace: vm-system
-#         interval: 15m
-#     values:
-#       nameOverride: vmks
-#
-#       victoria-metrics-operator:
-#         enabled: false
-#
-#       grafana:
-#         enabled: false
-#
-#       # NOTE: Alloy replaces vmagent
-#       vmagent:
-#         enabled: false
-#
-#       vmalert:
-#         enabled: false
-#
-#       alertmanager:
-#         enabled: false
-#
-#       kube-state-metrics:
-#         enabled: false
-#
-#       prometheus-node-exporter:
-#         enabled: false
-#
-#       vmsingle:
-#         spec:
-#           removePvcAfterDelete: true
-#
-#       vlsingle:
-#         enabled: true
+    - apiVersion: operator.victoriametrics.com/v1beta1
+      kind: VMAuth
+      metadata:
+        name: logs-ha
+        namespace: vm-monitoring
+      spec:
+        port: "8427"
+        unauthorizedUserAccessSpec:
+          targetRefs:
+            - static:
+                urls:
+                  - http://vlsingle-primary.vm-monitoring.svc.cluster.local:9428
+                  - http://vlsingle-replica.vm-monitoring.svc.cluster.local:9428
+              load_balancing_policy: first_available
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 256Mi
+        hpa:
+          minReplicas: 2
+          maxReplicas: 6
+        podDisruptionBudget:
+          minAvailable: 50%
+
+    - apiVersion: operator.victoriametrics.com/v1
+      kind: VLSingle
+      metadata:
+        name: primary
+        namespace: vm-monitoring
+      spec:
+        removePvcAfterDelete: true
+        port: "9428"
+        retentionPeriod: "1"
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 30Gi
+        affinity:
+          podAntiAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              - topologyKey: topology.kubernetes.io/zone
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: vlsingle
+
+    - apiVersion: operator.victoriametrics.com/v1
+      kind: VLSingle
+      metadata:
+        name: replica
+        namespace: vm-monitoring
+      spec:
+        removePvcAfterDelete: true
+        port: "9428"
+        retentionPeriod: "1"
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 30Gi
+        affinity:
+          podAntiAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              - topologyKey: topology.kubernetes.io/zone
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: vlsingle
