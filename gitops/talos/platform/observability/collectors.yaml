@@ -46,6 +46,9 @@ spec:
           global:
             scrapeInterval: 15s
 
+          # TODO: Identitfy why some node exporter metrics are not being read by grafana dashboards. Specifically,
+          # k8s-views-nodes and k8s-views-pods.
+
           telemetryServices:
             node-exporter:
               deploy: true
