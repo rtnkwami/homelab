@@ -43,3 +43,68 @@ spec:
                   url: "http://vmauth-metrics-ha.vm-monitoring.svc.cluster.local:8427"
                   access: proxy
                   isDefault: true
+
+          dashboardProviders:
+            dashboardproviders.yaml:
+              apiVersion: 1
+              providers:
+                - name: mixin
+                  folder: Kubernetes Mixin
+                  type: file
+                  disableDeletion: true
+                  editable: false
+                  options: /var/lib/grafana/dashboards/mixin
+
+          dashboards:
+            mixin:
+              api-server:
+                gnetId: 21009
+                datasource: VictoriaMetrics
+              controller-manager:
+                gnetId: 21010
+                datasource: VictoriaMetrics
+              compute-cluster:
+                gnetId: 21011
+                datasource: VictoriaMetrics
+              compute-namespace-pods:
+                gnetId: 21012
+                datasource: VictoriaMetrics
+              compute-node-pods:
+                gnetId: 21013
+                datasource: VictoriaMetrics
+              compute-pod:
+                gnetId: 21014
+                datasource: VictoriaMetrics
+              compute-workload:
+                gnetId: 21015
+                datasource: VictoriaMetrics
+              compute-namespace-workloads:
+                gnetId: 21016
+                datasource: VictoriaMetrics
+              kubelet:
+                gnetId: 21017
+                datasource: VictoriaMetrics
+              networking-cluster:
+                gnetId: 21008
+                datasource: VictoriaMetrics
+              networking-namespace-pods:
+                gnetId: 21018
+                datasource: VictoriaMetrics
+              networking-namespace-workload:
+                gnetId: 21019
+                datasource: VictoriaMetrics
+              networking-pod:
+                gnetId: 21021
+                datasource: VictoriaMetrics
+              networking-workload:
+                gnetId: 21024
+                datasource: VictoriaMetrics
+              persistent-volumes:
+                gnetId: 21020
+                datasource: VictoriaMetrics
+              proxy:
+                gnetId: 21022
+                datasource: VictoriaMetrics
+              scheduler:
+                gnetId: 21023
+                datasource: VictoriaMetrics
