@@ -83,6 +83,16 @@ spec:
                   ]
                 }
 
+    - name: issuer
+      resources:
+        - apiVersion: cert-manager.io/v1
+          kind: Issuer
+          metadata:
+            name: eso-issuer
+            namespace: external-secrets
+          spec:
+            selfSigned: {}
+
     - name: eso-creation
       resources:
         - apiVersion: source.toolkit.fluxcd.io/v1
@@ -141,7 +151,9 @@ spec:
                 replicaCount: 2
                 podDisruptionBudget:
                   enabled: true
-              certController:
-                replicaCount: 2
-                podDisruptionBudget:
+                certManager:
                   enabled: true
+                  cert:
+                    issuerRef:
+                      kind: Issuer
+                      name: external-secrets
