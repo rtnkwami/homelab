@@ -60,6 +60,9 @@ spec:
             # Ref: https://github.com/grafana/grafana/pull/134367
             version: 13.3.0
             httpRoute:
+              metadata:
+                annotations:
+                  external-dns.kubernetes.io/cloudflare-proxied: false
               spec:
                 parentRefs:
                   - name: tailscale-gateway
