@@ -53,7 +53,8 @@ spec:
                   type: file
                   disableDeletion: true
                   editable: false
-                  options: /var/lib/grafana/dashboards/mixin
+                  options:
+                    path: /var/lib/grafana/dashboards/mixin
 
           dashboards:
             mixin:
