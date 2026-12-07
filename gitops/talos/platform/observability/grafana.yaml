@@ -93,4 +93,5 @@ spec:
               type: prometheus
               url: http://vmauth-logs-ha.vm-monitoring.svc.cluster.local:8427
               access: proxy
-              isDefault: true
+            plugins:
+              - name: victoriametrics-logs-datasource
