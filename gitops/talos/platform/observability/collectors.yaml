@@ -80,10 +80,18 @@ spec:
               presets: ["statefulset", "clustered"]
               controller:
                 replicas: 2
+                podAnnotations:
+                  reloader.stakater.com/auto: "true"
             logs-collector:
               presets: ["daemonset", "filesystem-log-reader"]
+              controller:
+                podAnnotations:
+                  reloader.stakater.com/auto: "true"
             events-collector:
               presets: ["singleton"]
+              controller:
+                podAnnotations:
+                  reloader.stakater.com/auto: "true"
 
           destinations:
             vm-primary:
