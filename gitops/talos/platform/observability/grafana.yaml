@@ -95,3 +95,4 @@ spec:
               access: proxy
             plugins:
               - name: victoriametrics-logs-datasource
+                version: 0.34.0
