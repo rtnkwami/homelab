@@ -6,6 +6,10 @@ metadata:
   annotations:
     fluxcd.controlplane.io/reconcileEvery: 3m
 spec:
+  inputs:
+    - datasource:
+        - name: DS_VICTORIAMETRICS
+          value: VictoriaMetrics
   resources:
     - apiVersion: source.toolkit.fluxcd.io/v1
       kind: HelmRepository
@@ -60,52 +64,52 @@ spec:
             mixin:
               api-server:
                 gnetId: 21009
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               controller-manager:
                 gnetId: 21010
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               compute-cluster:
                 gnetId: 21011
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               compute-namespace-pods:
                 gnetId: 21012
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               compute-node-pods:
                 gnetId: 21013
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               compute-pod:
                 gnetId: 21014
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               compute-workload:
                 gnetId: 21015
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               compute-namespace-workloads:
                 gnetId: 21016
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               kubelet:
                 gnetId: 21017
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               networking-cluster:
                 gnetId: 21008
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               networking-namespace-pods:
                 gnetId: 21018
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               networking-namespace-workload:
                 gnetId: 21019
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               networking-pod:
                 gnetId: 21021
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               networking-workload:
                 gnetId: 21024
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               persistent-volumes:
                 gnetId: 21020
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               proxy:
                 gnetId: 21022
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
               scheduler:
                 gnetId: 21023
-                datasource: VictoriaMetrics
+                datasource: << inputs.datasource >>
