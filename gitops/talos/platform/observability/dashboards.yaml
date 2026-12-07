@@ -17,7 +17,7 @@ spec:
       kind: GrafanaDashboard
       metadata:
         name: k8s-system-api-server
-        namespace: monitoring
+        namespace: vm-monitoring
       spec:
         resyncPeriod: 1m
         instanceSelector:
