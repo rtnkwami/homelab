@@ -156,4 +156,4 @@ spec:
                   cert:
                     issuerRef:
                       kind: Issuer
-                      name: external-secrets
+                      name: eso-issuer
