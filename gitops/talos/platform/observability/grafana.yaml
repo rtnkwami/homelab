@@ -44,6 +44,24 @@ spec:
                 - key: node.niovial.io/pool
                   operator: Equal
                   value: system
+
+    - name: grafana
+      resources:
+        - apiVersion: grafana.integreatly.org/v1beta1
+          kind: Grafana
+          metadata:
+            name: grafana
+            labels:
+              dashboards: grafana
+          spec:
+            httpRoute:
+              spec:
+                parentRefs:
+                  - name: tailscale-gateway
+                    namespace: gateway-system
+                hostnames:
+                  - grafana.internal.niovial.io
+
     # - apiVersion: source.toolkit.fluxcd.io/v1
     #   kind: HelmRepository
     #   metadata:
