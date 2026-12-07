@@ -55,6 +55,9 @@ spec:
             labels:
               dashboards: grafana
           spec:
+            # NOTE: Prior versions of grafana caused pre-installed plugins to be deleted upon upgrade
+            # essentially crippling Grafana. This version fixes it.
+            # Ref: https://github.com/grafana/grafana/pull/134367
             version: 13.3.0
             httpRoute:
               spec:
