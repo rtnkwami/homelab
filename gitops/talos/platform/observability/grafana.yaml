@@ -74,10 +74,13 @@ spec:
                 dashboards: grafana
             datasource:
               name: VictoriaMetrics
-              type: prometheus
+              type: victoriametrics-metrics-datasource
               url: http://vmauth-metrics-ha.vm-monitoring.svc.cluster.local:8427
               access: proxy
               isDefault: true
+            plugins:
+              - name: victoriametrics-metrics-datasource
+                version: 1.0.3
 
         - apiVersion: grafana.integreatly.org/v1beta1
           kind: GrafanaDatasource
