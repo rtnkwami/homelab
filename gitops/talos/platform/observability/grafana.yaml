@@ -51,6 +51,7 @@ spec:
           kind: Grafana
           metadata:
             name: grafana
+            namespace: vm-monitoring
             labels:
               dashboards: grafana
           spec:
