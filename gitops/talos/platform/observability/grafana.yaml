@@ -6,10 +6,6 @@ metadata:
   annotations:
     fluxcd.controlplane.io/reconcileEvery: 3m
 spec:
-  inputs:
-    - datasource:
-        - name: DS_VICTORIAMETRICS
-          value: VictoriaMetrics
   resources:
     - apiVersion: source.toolkit.fluxcd.io/v1
       kind: HelmRepository
@@ -64,52 +60,52 @@ spec:
             mixin:
               api-server:
                 gnetId: 21009
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               controller-manager:
                 gnetId: 21010
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               compute-cluster:
                 gnetId: 21011
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               compute-namespace-pods:
                 gnetId: 21012
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               compute-node-pods:
                 gnetId: 21013
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               compute-pod:
                 gnetId: 21014
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               compute-workload:
                 gnetId: 21015
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               compute-namespace-workloads:
                 gnetId: 21016
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               kubelet:
                 gnetId: 21017
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               networking-cluster:
                 gnetId: 21008
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               networking-namespace-pods:
                 gnetId: 21018
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               networking-namespace-workload:
                 gnetId: 21019
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               networking-pod:
                 gnetId: 21021
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               networking-workload:
                 gnetId: 21024
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               persistent-volumes:
                 gnetId: 21020
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               proxy:
                 gnetId: 21022
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]
               scheduler:
                 gnetId: 21023
-                datasource: << inputs.datasource >>
+                datasource: [{name: DS_VICTORIAMETRICS, value: VictoriaMetrics}]            mixin:
