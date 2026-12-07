@@ -23,4 +23,7 @@ spec:
         instanceSelector:
           matchLabels:
             dashboards: "grafana"
+        variables:
+          - name: datasource
+            value: VictoriaMetrics
         url: "https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-system-api-server.json"
