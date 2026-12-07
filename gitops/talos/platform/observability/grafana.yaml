@@ -1,7 +1,7 @@
 apiVersion: fluxcd.controlplane.io/v1
 kind: ResourceSet
 metadata:
-  name: vm-collectors
+  name: grafana
   namespace: flux-system
   annotations:
     fluxcd.controlplane.io/reconcileEvery: 3m
