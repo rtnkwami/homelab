@@ -55,6 +55,7 @@ spec:
             labels:
               dashboards: grafana
           spec:
+            resyncPeriod: 1m
             httpRoute:
               spec:
                 parentRefs:
