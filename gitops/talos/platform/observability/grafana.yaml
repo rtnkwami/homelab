@@ -82,6 +82,7 @@ spec:
               isDefault: true
             plugins:
               - name: prometheus
+                version: 13.3.2
 
         - apiVersion: grafana.integreatly.org/v1beta1
           kind: GrafanaDatasource
