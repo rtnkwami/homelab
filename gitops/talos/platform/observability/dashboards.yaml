@@ -42,3 +42,18 @@ spec:
           - name: datasource
             value: VictoriaMetrics
         url: "https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-global.json"
+
+    - apiVersion: grafana.integreatly.org/v1beta1
+      kind: GrafanaDashboard
+      metadata:
+        name: k8s-views-namespaces
+        namespace: vm-monitoring
+      spec:
+        resyncPeriod: 1m
+        instanceSelector:
+          matchLabels:
+            dashboards: "grafana"
+        variables:
+          - name: datasource
+            value: VictoriaMetrics
+        url: "https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-namespaces.json"
