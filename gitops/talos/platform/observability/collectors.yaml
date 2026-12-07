@@ -94,10 +94,10 @@ spec:
               url: http://vmsingle-replica.vm-monitoring.svc.cluster.local:8428/api/v1/write
             vl-primary:
               type: loki
-              url: http://vlsingle-primary.monitoring.svc.cluster.local:9428/insert/loki/api/v1/push
+              url: http://vlsingle-primary.vm-monitoring.svc.cluster.local:9428/insert/loki/api/v1/push
             vl-replica:
               type: loki
-              url: http://vlsingle-replica.monitoring.svc.cluster.local:9428/insert/loki/api/v1/push
+              url: http://vlsingle-replica.vm-monitoring.svc.cluster.local:9428/insert/loki/api/v1/push
 
           clusterMetrics:
             enabled: true
