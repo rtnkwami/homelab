@@ -32,7 +32,7 @@ spec:
       kind: GrafanaDashboard
       metadata:
         name: k8s-views-global
-        namespace: monitoring
+        namespace: vm-monitoring
       spec:
         resyncPeriod: 1m
         instanceSelector:
