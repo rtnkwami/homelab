@@ -90,7 +90,7 @@ spec:
                 dashboards: grafana
             datasource:
               name: VictoriaLogs
-              type: prometheus
+              type: victoriametrics-logs-datasource
               url: http://vmauth-logs-ha.vm-monitoring.svc.cluster.local:8427
               access: proxy
             plugins:
