@@ -47,6 +47,8 @@ spec:
         hpa:
           minReplicas: 2
           maxReplicas: 6
+        podDisruptionBudget:
+          minAvailable: 50%
 
     - apiVersion: operator.victoriametrics.com/v1beta1
       kind: VMSingle
