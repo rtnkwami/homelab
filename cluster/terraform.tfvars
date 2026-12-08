@@ -4,7 +4,7 @@ network_cidr = "10.128.0.0/16"
 
 tailnet = "taildbf360.ts.net"
 
-controlplane_server_type = "cpx22"
+controlplane_server_type = "cx33"
 
 versions = {
   talos              = "v1.14.7"
