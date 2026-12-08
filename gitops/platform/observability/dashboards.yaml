@@ -13,28 +13,28 @@ spec:
       namespace: vm-monitoring
       ready: true
   inputs:
-    - name: k8s-system-api-server
+    - dashboard: k8s-system-api-server
       url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-system-api-server.json
 
-    - name: k8s-views-global
+    - dashboard: k8s-views-global
       url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-global.json
 
-    - name: k8s-views-namespaces
+    - dashboard: k8s-views-namespaces
       url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-namespaces.json
 
-    - name: k8s-system-coredns
+    - dashboard: k8s-system-coredns
       url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-system-coredns.json
 
-    - name: k8s-views-nodes
+    - dashboard: k8s-views-nodes
       url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-nodes.json
 
-    - name: k8s-views-pods
+    - dashboard: k8s-views-pods
       url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-pods.json
   resources:
     - apiVersion: grafana.integreatly.org/v1beta1
       kind: GrafanaDashboard
       metadata:
-        name: << inputs.name >>
+        name: << inputs.dashboard >>
         namespace: vm-monitoring
       spec:
         resyncPeriod: 1m
