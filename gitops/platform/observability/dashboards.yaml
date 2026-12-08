@@ -12,11 +12,29 @@ spec:
       name: grafana
       namespace: vm-monitoring
       ready: true
+  inputs:
+    - name: k8s-system-api-server
+      url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-system-api-server.json
+
+    - name: k8s-views-global
+      url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-global.json
+
+    - name: k8s-views-namespaces
+      url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-namespaces.json
+
+    - name: k8s-system-coredns
+      url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-system-coredns.json
+
+    - name: k8s-views-nodes
+      url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-nodes.json
+
+    - name: k8s-views-pods
+      url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-pods.json
   resources:
     - apiVersion: grafana.integreatly.org/v1beta1
       kind: GrafanaDashboard
       metadata:
-        name: k8s-system-api-server
+        name: << inputs.name >>
         namespace: vm-monitoring
       spec:
         resyncPeriod: 1m
@@ -26,79 +44,4 @@ spec:
         variables:
           - name: datasource
             value: VictoriaMetrics
-        url: "https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-system-api-server.json"
-
-    - apiVersion: grafana.integreatly.org/v1beta1
-      kind: GrafanaDashboard
-      metadata:
-        name: k8s-views-global
-        namespace: vm-monitoring
-      spec:
-        resyncPeriod: 1m
-        instanceSelector:
-          matchLabels:
-            dashboards: "grafana"
-        variables:
-          - name: datasource
-            value: VictoriaMetrics
-        url: "https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-global.json"
-
-    - apiVersion: grafana.integreatly.org/v1beta1
-      kind: GrafanaDashboard
-      metadata:
-        name: k8s-views-namespaces
-        namespace: vm-monitoring
-      spec:
-        resyncPeriod: 1m
-        instanceSelector:
-          matchLabels:
-            dashboards: "grafana"
-        variables:
-          - name: datasource
-            value: VictoriaMetrics
-        url: "https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-namespaces.json"
-
-    - apiVersion: grafana.integreatly.org/v1beta1
-      kind: GrafanaDashboard
-      metadata:
-        name: k8s-system-coredns
-        namespace: vm-monitoring
-      spec:
-        resyncPeriod: 1m
-        instanceSelector:
-          matchLabels:
-            dashboards: "grafana"
-        variables:
-          - name: datasource
-            value: VictoriaMetrics
-        url: "https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-system-coredns.json"
-
-    - apiVersion: grafana.integreatly.org/v1beta1
-      kind: GrafanaDashboard
-      metadata:
-        name: k8s-views-nodes
-        namespace: vm-monitoring
-      spec:
-        resyncPeriod: 1m
-        instanceSelector:
-          matchLabels:
-            dashboards: "grafana"
-        variables:
-          - name: datasource
-            value: VictoriaMetrics
-        url: "https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-nodes.json"
-
-    - apiVersion: grafana.integreatly.org/v1beta1
-      kind: GrafanaDashboard
-      metadata:
-        name: k8s-views-pods
-        namespace: vm-monitoring
-      spec:
-        resyncPeriod: 1m
-        instanceSelector:
-          matchLabels:
-            dashboards: "grafana"
-        variables:
-          - name: datasource
-            value: VictoriaMetrics
-        url: "https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-pods.json"
+        url: << inputs.url >>
