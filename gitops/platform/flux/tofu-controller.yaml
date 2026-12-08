@@ -22,10 +22,6 @@ spec:
         name: tofu-controller
         namespace: flux-system
       spec:
-        releaseName: tofu-controller
-        interval: 3m
-        driftDetection:
-          mode: enabled
         chart:
           spec:
             chart: tofu-controller
@@ -34,6 +30,10 @@ spec:
               kind: HelmRepository
               name: tofu-controller
             interval: 15m
+        releaseName: tofu-controller
+        interval: 3m
+        driftDetection:
+          mode: enabled
         values:
           nodeSelector:
             node-role.kubernetes.io/control-plane: ""

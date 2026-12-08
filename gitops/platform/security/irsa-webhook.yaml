@@ -25,18 +25,14 @@ spec:
         namespace: kube-system
       spec:
         interval: 30m
-        url: https://jkroepke.github.io/helm-charts/ 
-    
+        url: https://jkroepke.github.io/helm-charts/
+
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
       metadata:
         name: amazon-eks-pod-identity-webhook
         namespace: kube-system
       spec:
-        releaseName: irsa-webhook
-        interval: 3m
-        driftDetection:
-          mode: enabled
         chart:
           spec:
             chart: amazon-eks-pod-identity-webhook
@@ -45,6 +41,10 @@ spec:
               kind: HelmRepository
               name: amazon-eks-pod-identity-webhook
             interval: 15m
+        releaseName: irsa-webhook
+        interval: 3m
+        driftDetection:
+          mode: enabled
         values:
           config:
             defaultAwsRegion: << inputs.clusterName >>
@@ -65,3 +65,4 @@ spec:
                   labelSelector:
                     matchLabels:
                       app.kubernetes.io/instance: irsa-webhook
+

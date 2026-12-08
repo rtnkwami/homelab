@@ -33,11 +33,6 @@ spec:
         name: flux-operator
         namespace: flux-system
       spec:
-        releaseName: flux-operator
-        targetNamespace: flux-system
-        interval: 3m
-        driftDetection:
-          mode: enabled
         chart:
           spec:
             chart: flux-operator
@@ -46,6 +41,11 @@ spec:
               kind: HelmRepository
               name: flux-operator
             interval: 15m
+        releaseName: flux-operator
+        targetNamespace: flux-system
+        interval: 3m
+        driftDetection:
+          mode: enabled
         values:
           nodeSelector:
             node-role.kubernetes.io/control-plane: ""

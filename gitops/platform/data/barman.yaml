@@ -19,10 +19,6 @@ spec:
         name: barman-cloud-plugin
         namespace: cnpg-system
       spec:
-        releaseName: barman-cloud-plugin
-        interval: 3m
-        driftDetection:
-          mode: enabled
         chart:
           spec:
             chart: plugin-barman-cloud
@@ -31,6 +27,10 @@ spec:
               kind: HelmRepository
               name: cloudnative-pg
             interval: 15m
+        releaseName: barman-cloud-plugin
+        interval: 3m
+        driftDetection:
+          mode: enabled
         values:
           replicaCount: 2
           nodeSelector:

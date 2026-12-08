@@ -29,17 +29,13 @@ spec:
         interval: 30m
         type: "oci"
         url: oci://quay.io/jetstack/charts
-    
+
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
       metadata:
         name: cert-manager
         namespace: cert-manager
       spec:
-        releaseName: cert-manager
-        interval: 3m
-        driftDetection:
-          mode: enabled
         chart:
           spec:
             chart: cert-manager
@@ -48,6 +44,10 @@ spec:
               kind: HelmRepository
               name: cert-manager
             interval: 15m
+        releaseName: cert-manager
+        interval: 3m
+        driftDetection:
+          mode: enabled
         values:
           global:
             nodeSelector:
@@ -78,9 +78,9 @@ spec:
             podDisruptionBudget:
               enabled: true
             tolerations:
-            - key: node.niovial.io/pool
-              operator: Equal
-              value: system
+              - key: node.niovial.io/pool
+                operator: Equal
+                value: system
             topologySpreadConstraints:
               - topologyKey: "topology.kubernetes.io/zone"
                 maxSkew: 1
@@ -96,9 +96,9 @@ spec:
             podDisruptionBudget:
               enabled: true
             tolerations:
-            - key: node.niovial.io/pool
-              operator: Equal
-              value: system
+              - key: node.niovial.io/pool
+                operator: Equal
+                value: system
             topologySpreadConstraints:
               - topologyKey: "topology.kubernetes.io/zone"
                 maxSkew: 1
@@ -114,3 +114,4 @@ spec:
               - key: node.niovial.io/pool
                 operator: Equal
                 value: system
+

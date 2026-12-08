@@ -42,10 +42,6 @@ spec:
             name: istio-base
             namespace: istio-system
           spec:
-            releaseName: istio-base
-            interval: 3m
-            driftDetection:
-              mode: enabled
             chart:
               spec:
                 chart: base
@@ -54,6 +50,10 @@ spec:
                   kind: HelmRepository
                   name: istio
                 interval: 15m
+            releaseName: istio-base
+            interval: 3m
+            driftDetection:
+              mode: enabled
             values:
               base:
                 validationFailurePolicy: Fail

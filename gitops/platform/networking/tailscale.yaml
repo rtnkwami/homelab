@@ -31,10 +31,6 @@ spec:
         name: tailscale-operator
         namespace: tailscale
       spec:
-        releaseName: tailscale-operator
-        interval: 3m
-        driftDetection:
-          mode: enabled
         chart:
           spec:
             chart: tailscale-operator
@@ -43,6 +39,10 @@ spec:
               kind: HelmRepository
               name: tailscale
             interval: 15m
+        releaseName: tailscale-operator
+        interval: 3m
+        driftDetection:
+          mode: enabled
         values:
           oauth:
             clientId: TdWRkjSjua11CNTRL-kS1qtWEvNU11CNTRL
@@ -54,3 +54,4 @@ spec:
               - key: node.niovial.io/pool
                 operator: Equal
                 value: system
+

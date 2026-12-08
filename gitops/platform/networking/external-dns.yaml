@@ -56,10 +56,6 @@ spec:
             name: external-dns
             namespace: external-dns
           spec:
-            releaseName: external-dns
-            interval: 3m
-            driftDetection:
-              mode: enabled
             chart:
               spec:
                 chart: external-dns
@@ -68,6 +64,10 @@ spec:
                   kind: HelmRepository
                   name: external-dns
                 interval: 15m
+            releaseName: external-dns
+            interval: 3m
+            driftDetection:
+              mode: enabled
             values:
               policy: sync
               nodeSelector:
@@ -98,4 +98,3 @@ spec:
               txtOwnerId: homelab
               extraArgs:
                 cloudflare-proxied: true
-

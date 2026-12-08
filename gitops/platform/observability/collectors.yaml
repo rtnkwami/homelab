@@ -28,10 +28,6 @@ spec:
         name: k8s-monitoring
         namespace: vm-node
       spec:
-        releaseName: alloy
-        interval: 3m
-        driftDetection:
-          mode: enabled
         chart:
           spec:
             chart: k8s-monitoring
@@ -40,6 +36,10 @@ spec:
               kind: HelmRepository
               name: grafana
               namespace: vm-system
+        releaseName: alloy
+        interval: 3m
+        driftDetection:
+          mode: enabled
         values:
           cluster:
             name: homelab

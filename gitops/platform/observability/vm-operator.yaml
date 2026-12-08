@@ -36,10 +36,6 @@ spec:
         name: victoria-metrics-operator
         namespace: vm-system
       spec:
-        releaseName: vm-operator
-        interval: 3m
-        driftDetection:
-          mode: enabled
         chart:
           spec:
             chart: victoria-metrics-operator
@@ -48,6 +44,10 @@ spec:
               kind: HelmRepository
               name: victoria-metrics
             interval: 15m
+        releaseName: vm-operator
+        interval: 3m
+        driftDetection:
+          mode: enabled
         values:
           nodeSelector:
             node.niovial.io/pool: system
