@@ -22,53 +22,52 @@ spec:
     - apiVersion: fluxcd.controlplane.io/v1
       kind: ResourceSetInputProvider
       name: shared-inputs
-  steps:
-    resources:
-      - apiVersion: v1
-        kind: ServiceAccount
-        metadata:
+  resources:
+    - apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: iam-role-creator
+        namespace: flux-system
+        annotations:
+          eks.amazonaws.com/role-arn: arn:aws:iam::<< inputs.accountId >>:role/homelab/iam-role-creator
+
+    - apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata:
+        name: tofu-controller-runner-mtls
+        namespace: flux-system
+      rules:
+        - apiGroups: [""]
+          resources: ["secrets"]
+          verbs: ["get", "list"]
+
+    - apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata:
+        name: tofu-controller-runner-mtls
+        namespace: flux-system
+      roleRef:
+        kind: Role
+        name: tofu-controller-runner-mtls
+        apiGroup: rbac.authorization.k8s.io
+      subjects:
+        - kind: ServiceAccount
           name: iam-role-creator
           namespace: flux-system
-          annotations:
-            eks.amazonaws.com/role-arn: arn:aws:iam::<< inputs.accountId >>:role/homelab/iam-role-creator
 
-      - apiVersion: rbac.authorization.k8s.io/v1
-        kind: Role
-        metadata:
-          name: tofu-controller-runner-mtls
-          namespace: flux-system
-        rules:
-          - apiGroups: [""]
-            resources: ["secrets"]
-            verbs: ["get", "list"]
-
-      - apiVersion: rbac.authorization.k8s.io/v1
-        kind: RoleBinding
-        metadata:
-          name: tofu-controller-runner-mtls
-          namespace: flux-system
-        roleRef:
-          kind: Role
-          name: tofu-controller-runner-mtls
-          apiGroup: rbac.authorization.k8s.io
-        subjects:
-          - kind: ServiceAccount
-            name: iam-role-creator
-            namespace: flux-system
-
-      - apiVersion: infra.contrib.fluxcd.io/v1alpha2
-        kind: Terraform
-        metadata:
-          name: aws-iam-roles
-          namespace: flux-system
-        spec:
-          sourceRef:
-            kind: GitRepository
-            name: homelab
-          path: gitops/iac/aws/roles
-          interval: 3m
-          plan:
-            lock: false
-          approvePlan: auto
-          destroyResourcesOnDeletion: true
-          serviceAccountName: iam-role-creator
+    - apiVersion: infra.contrib.fluxcd.io/v1alpha2
+      kind: Terraform
+      metadata:
+        name: aws-iam-roles
+        namespace: flux-system
+      spec:
+        sourceRef:
+          kind: GitRepository
+          name: homelab
+        path: gitops/iac/aws/roles
+        interval: 3m
+        plan:
+          lock: false
+        approvePlan: auto
+        destroyResourcesOnDeletion: true
+        serviceAccountName: iam-role-creator
