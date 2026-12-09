@@ -12,6 +12,12 @@ spec:
       name: tofu-controller
       namespace: flux-system
       ready: true
+
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: amazon-eks-pod-identity-webhook
+      namespace: kube-system
+      ready: true
   inputsFrom:
     - apiVersion: fluxcd.controlplane.io/v1
       kind: ResourceSetInputProvider
