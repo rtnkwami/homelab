@@ -10,9 +10,8 @@ module "talos_ci_runner" {
   oidc_wildcard_subjects = ["repo:rtnkwami@177411075/homelab@1352455190:*"]
 
   policies = {
-    iam-role-creator = aws_iam_policy.iam_role_creator.arn
+    access-talos-tofu-state = aws_iam_policy.access_talos_tofu_state.arn
   }
-  permissions_boundary = aws_iam_policy.talos_ci_permissions_boundary.arn
 }
 
 module "iam_role_creator" {
