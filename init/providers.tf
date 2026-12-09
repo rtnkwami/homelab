@@ -1,10 +1,10 @@
 provider "aws" {
-  region = "us-east-1"
+  region = var.aws_region
 }
 
 provider "aws" {
   alias  = "cloudflare_r2"
-  region = "us-east-1"
+  region = var.aws_region
 
   access_key = var.homelab_oidc_access_key_id
   secret_key = var.homelab_oidc_secret_access_key

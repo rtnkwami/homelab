@@ -10,7 +10,7 @@ module "talos_ci_runner" {
   oidc_wildcard_subjects = ["repo:rtnkwami@177411075/homelab@1352455190:*"]
 
   policies = {
-    access-talos-tofu-state = aws_iam_policy.access_talos_tofu_state.arn
+    homelab-management = aws_iam_policy.homelab_management.arn
   }
 }
 
