@@ -5,6 +5,7 @@ dist/
 .config/
 *.tsbuildinfo
 .terraform
+terraform.tfstate
 secrets.auto.tfvars
 mise.local.toml
 *.tfplan
