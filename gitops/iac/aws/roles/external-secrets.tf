@@ -49,7 +49,7 @@ resource "aws_iam_policy" "homelab_secrets_access" {
           "secretsmanager:DescribeSecret",
           "secretsmanager:ListSecretVersionIds"
         ],
-        Resource : "arn:aws:secretsmanager:${var.aws_region}:${data.aws_caller_identity.current.account_id}:secret/homelab/*"
+        Resource : "arn:aws:secretsmanager:${var.aws_region}:${data.aws_caller_identity.current.account_id}:secret:homelab/*"
       }
     ]
   })
