@@ -38,11 +38,6 @@ resource "aws_iam_policy" "iam_role_creator" {
           "iam:UpdateAssumeRolePolicy",
         ]
         Resource = "*"
-      },
-      {
-        Effect   = "Allow"
-        Action   = ["iam:PassRole"]
-        Resource = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/homelab/*"
       }
     ]
   })
