@@ -8,16 +8,17 @@ metadata:
 spec:
   wait: true
   dependsOn:
-    - apiVersion: services.k8s.aws/v1alpha1
-      kind: IAMRoleSelector
-      name: ack-iam-selector
+    - apiVersion: infra.contrib.fluxcd.io/v1alpha2
+      kind: Terraform
+      name: aws-iam-roles
+      namespace: flux-system
       ready: true
   inputsFrom:
     - apiVersion: fluxcd.controlplane.io/v1
       kind: ResourceSetInputProvider
       name: shared-inputs
   steps:
-    - name: eso-role
+    - name: eso-issuer
       resources:
         - apiVersion: v1
           kind: Namespace
@@ -26,65 +27,6 @@ spec:
             annotations:
               fluxcd.controlplane.io/prune: disabled
 
-        - apiVersion: iam.services.k8s.aws/v1alpha1
-          kind: Role
-          metadata:
-            name: homelab-secrets-access
-            namespace: external-secrets
-            annotations:
-              services.k8s.aws/adoption-policy: adopt-or-create
-          spec:
-            name: external-secrets-operator
-            description: Role used to access homelab secrets
-            assumeRolePolicyDocument: >
-              {
-                "Version": "2012-10-17",
-                "Statement": [
-                  {
-                    "Effect": "Allow",
-                    "Principal": {
-                      "Federated": "arn:aws:iam::<< inputs.accountId >>:oidc-provider/<< inputs.clusterOIDC >>"
-                    },
-                    "Action": "sts:AssumeRoleWithWebIdentity",
-                    "Condition": {
-                      "StringEquals": {
-                        "<< inputs.clusterOIDC >>:sub": "system:serviceaccount:external-secrets:external-secrets",
-                        "<< inputs.clusterOIDC >>:aud": "sts.amazonaws.com"
-                      }
-                    }
-                  }
-                ]
-              }
-            inlinePolicies:
-              HomelabSecretAccess: >
-                {
-                  "Version":"2012-10-17",
-                  "Statement": [
-                    {
-                      "Effect": "Allow",
-                      "Action": [
-                        "secretsmanager:ListSecrets",
-                        "secretsmanager:BatchGetSecretValue"
-                      ],
-                      "Resource": "*"
-                    },
-                    {
-                      "Effect": "Allow",
-                      "Action": [
-                        "secretsmanager:GetResourcePolicy",
-                        "secretsmanager:GetSecretValue",
-                        "secretsmanager:DescribeSecret",
-                        "secretsmanager:ListSecretVersionIds"
-                      ],
-                      "Resource": [
-                        "arn:aws:secretsmanager:<< inputs.region >>:<< inputs.accountId >>:secret:homelab/*"
-                      ]
-                    }
-                  ]
-                }
-
-    - name: issuer
-      resources:
         - apiVersion: cert-manager.io/v1
           kind: Issuer
           metadata:
@@ -93,7 +35,7 @@ spec:
           spec:
             selfSigned: {}
 
-    - name: eso-creation
+    - name: external-secrets-operator
       resources:
         - apiVersion: source.toolkit.fluxcd.io/v1
           kind: HelmRepository
@@ -142,7 +84,7 @@ spec:
               serviceAccount:
                 name: external-secrets
                 annotations:
-                  eks.amazonaws.com/role-arn: arn:aws:iam::<< inputs.accountId >>:role/external-secrets-operator
+                  eks.amazonaws.com/role-arn: arn:aws:iam::<< inputs.accountId >>:role/homelab/external-secrets-operator
               replicaCount: 2
               leaderElect: true
               podDisruptionBudget:

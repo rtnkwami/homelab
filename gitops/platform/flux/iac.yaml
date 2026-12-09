@@ -1,0 +1,43 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: iac
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: 3m
+spec:
+  dependsOn:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: tofu-controller
+      namespace: flux-system
+      ready: true
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: shared-inputs
+  resources:
+    - apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: iam-role-creator
+        namespace: flux-system
+        annotations:
+          eks.amazonaws.com/role-arn: arn:aws:iam::<< inputs.accountId >>:role/homelab/iam-role-creator
+
+    - apiVersion: infra.contrib.fluxcd.io/v1alpha2
+      kind: Terraform
+      metadata:
+        name: aws-iam-roles
+        namespace: flux-system
+      spec:
+        sourceRef:
+          kind: GitRepository
+          name: homelab
+        path: gitops/iac/aws/roles
+        interval: 3m
+        plan:
+          lock: false
+        approvePlan: auto
+        destroyResourcesOnDeletion: true
+        serviceAccountName: iam-role-creator
