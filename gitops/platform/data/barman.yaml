@@ -26,7 +26,7 @@ spec:
         chart:
           spec:
             chart: plugin-barman-cloud
-            version: << inputs.versions.data.barman >>
+            version: << inputs.versions.data.barmanPlugin >>
             sourceRef:
               kind: HelmRepository
               name: cloudnative-pg
