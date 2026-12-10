@@ -6,11 +6,11 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "11.24.0",
+      "version": "12.28.0",
       "onFail": "download"
     }
   },
-  "packageManager": "pnpm@11.24.0",
+  "packageManager": "pnpm@12.28.0",
   "devDependencies": {
     "oxlint": "^1.80.0",
     "oxlint-tsgolint": "^7.0.2001",
