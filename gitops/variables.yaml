@@ -43,6 +43,8 @@ spec:
         #
         grafanaOperator: 5.26.0
         #
+        grafana: 13.3.0
+        #
         k8sMonitoring: 4.6.3
       utilities:
         #
