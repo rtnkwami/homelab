@@ -12,6 +12,10 @@ spec:
       name: gateway-api-crds
       namespace: flux-system
       ready: true
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
   resources:
     - apiVersion: v1
       kind: Namespace
@@ -39,7 +43,7 @@ spec:
         chart:
           spec:
             chart: cert-manager
-            version: "1.20.x"
+            version: << inputs.versions.security.certManager >>
             sourceRef:
               kind: HelmRepository
               name: cert-manager
@@ -114,4 +118,3 @@ spec:
               - key: node.niovial.io/pool
                 operator: Equal
                 value: system
-

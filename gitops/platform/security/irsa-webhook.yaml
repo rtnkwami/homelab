@@ -16,7 +16,7 @@ spec:
   inputsFrom:
     - apiVersion: fluxcd.controlplane.io/v1
       kind: ResourceSetInputProvider
-      name: shared-inputs
+      name: platform-config
   resources:
     - apiVersion: source.toolkit.fluxcd.io/v1
       kind: HelmRepository
@@ -36,7 +36,7 @@ spec:
         chart:
           spec:
             chart: amazon-eks-pod-identity-webhook
-            version: "2.6.x"
+            version: << inputs.versions.security.irsaWebhook >>
             sourceRef:
               kind: HelmRepository
               name: amazon-eks-pod-identity-webhook
@@ -65,4 +65,3 @@ spec:
                   labelSelector:
                     matchLabels:
                       app.kubernetes.io/instance: irsa-webhook
-

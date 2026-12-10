@@ -12,6 +12,10 @@ spec:
       name: cert-manager
       namespace: cert-manager
       ready: true
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
   resources:
     - apiVersion: v1
       kind: Namespace
@@ -39,7 +43,7 @@ spec:
         chart:
           spec:
             chart: victoria-metrics-operator
-            version: "0.69.0"
+            version: << inputs.versions.observability.vmOperator >>
             sourceRef:
               kind: HelmRepository
               name: victoria-metrics

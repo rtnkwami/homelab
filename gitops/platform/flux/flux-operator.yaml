@@ -13,6 +13,10 @@ spec:
       name: flux
       namespace: flux-system
       ready: true
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
   commonMetadata:
     annotations:
       fluxcd.controlplane.io/prune: disabled
@@ -36,7 +40,7 @@ spec:
         chart:
           spec:
             chart: flux-operator
-            version: "0.61.x"
+            version: << inputs.versions.flux.fluxOperator >>
             sourceRef:
               kind: HelmRepository
               name: flux-operator

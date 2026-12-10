@@ -12,6 +12,10 @@ spec:
       name: cloudnative-pg
       namespace: cnpg-system
       ready: true
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
   resources:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
@@ -22,7 +26,7 @@ spec:
         chart:
           spec:
             chart: plugin-barman-cloud
-            version: "0.9.0"
+            version: << inputs.versions.data.barman >>
             sourceRef:
               kind: HelmRepository
               name: cloudnative-pg

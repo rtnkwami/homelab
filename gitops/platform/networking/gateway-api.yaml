@@ -6,6 +6,10 @@ metadata:
   annotations:
     fluxcd.controlplane.io/reconcileEvery: 3m
 spec:
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
   resources:
     - apiVersion: source.toolkit.fluxcd.io/v1
       kind: GitRepository
@@ -16,7 +20,7 @@ spec:
         interval: 30m
         url: https://github.com/kubernetes-sigs/gateway-api.git
         ref:
-          branch: main
+          tag: << inputs.versions.networking.gatewayApiCrds >>
 
     - apiVersion: kustomize.toolkit.fluxcd.io/v1
       kind: Kustomization
@@ -33,3 +37,4 @@ spec:
           namespace: flux-system
         path: config/crd/experimental
         prune: true
+

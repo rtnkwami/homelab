@@ -12,6 +12,10 @@ spec:
       name: cert-manager
       namespace: cert-manager
       ready: true
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
   resources:
     - apiVersion: v1
       kind: Namespace
@@ -39,7 +43,7 @@ spec:
         chart:
           spec:
             chart: cloudnative-pg
-            version: "0.29.2"
+            version: << inputs.versions.data.cnpg >>
             sourceRef:
               kind: HelmRepository
               name: cloudnative-pg

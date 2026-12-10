@@ -1,19 +1,57 @@
 apiVersion: fluxcd.controlplane.io/v1
 kind: ResourceSetInputProvider
 metadata:
-  name: shared-inputs
+  name: platform-config
   namespace: flux-system
   annotations:
     fluxcd.controlplane.io/reconcileEvery: 3m
 spec:
   type: Static
   defaultValues:
+    versions:
+      flux:
+        #
+        fluxOperator: 0.64.1
+        #
+        fluxCD: 2.10.1
+        #
+        tofuController: 0.17.0
+      networking:
+        #
+        gatewayApiCrds: v1.7.0
+        #
+        istio: 1.32.1
+        #
+        externalDns: 1.24.0
+        #
+        tailscaleOperator: 1.106.4
+      security:
+        #
+        certManager: 1.20.5
+        #
+        externalSecrets: 2.15.0
+        #
+        irsaWebhook: 2.7.0
+      data:
+        #
+        cnpg: 0.29.0
+        #
+        barmanPlugin: 0.9.0
+      observability:
+        #
+        vmOperator: 0.69.0
+        #
+        grafanaOperator: 5.26.0
+        #
+        k8sMonitoring: 4.6.3
+      utilities:
+        #
+        descheduler: 0.37.0
+        #
+        reloader: 2.2.21
+
     accountId: "913509421780"
-    region: us-east-1
-
     clusterName: homelab
-
-    clusterOIDC: oidc.homelab.niovial.io
 
     letsEncrypt:
       environment: staging

@@ -6,6 +6,10 @@ metadata:
   annotations:
     fluxcd.controlplane.io/reconcileEvery: 3m
 spec:
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
   resources:
     - apiVersion: v1
       kind: Namespace
@@ -34,7 +38,7 @@ spec:
         chart:
           spec:
             chart: tailscale-operator
-            version: "1.102.x"
+            version: << inputs.versions.networking.tailscaleOperator >>
             sourceRef:
               kind: HelmRepository
               name: tailscale
@@ -54,4 +58,3 @@ spec:
               - key: node.niovial.io/pool
                 operator: Equal
                 value: system
-

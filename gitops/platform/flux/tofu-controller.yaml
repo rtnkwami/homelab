@@ -28,7 +28,7 @@ spec:
         chart:
           spec:
             chart: tofu-controller
-            version: "0.17.0"
+            version: << inputs.versions.flux.tofuController >>
             sourceRef:
               kind: HelmRepository
               name: tofu-controller

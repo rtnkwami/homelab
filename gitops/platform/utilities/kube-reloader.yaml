@@ -6,6 +6,10 @@ metadata:
   annotations:
     fluxcd.controlplane.io/reconcileEvery: 3m
 spec:
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
   resources:
     - apiVersion: source.toolkit.fluxcd.io/v1
       kind: HelmRepository
@@ -29,7 +33,7 @@ spec:
         chart:
           spec:
             chart: reloader
-            version: "2.2.x"
+            version: << inputs.versions.utilities.reloader >>
             sourceRef:
               kind: HelmRepository
               name: kube-reloader
@@ -53,3 +57,4 @@ spec:
                     matchLabels:
                       app.kubernetes.io/instance: kube-reloader
                   matchLabelKeys: [pod-template-hash]
+

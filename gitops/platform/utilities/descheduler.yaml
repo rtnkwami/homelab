@@ -6,6 +6,10 @@ metadata:
   annotations:
     fluxcd.controlplane.io/reconcileEvery: 3m
 spec:
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
   resources:
     - apiVersion: source.toolkit.fluxcd.io/v1
       kind: HelmRepository
@@ -29,7 +33,7 @@ spec:
         chart:
           spec:
             chart: descheduler
-            version: "0.36.x"
+            version: << inputs.versions.utilities.descheduler >>
             sourceRef:
               kind: HelmRepository
               name: descheduler

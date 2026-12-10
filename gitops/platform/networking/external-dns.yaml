@@ -12,6 +12,10 @@ spec:
       kind: ClusterSecretStore
       name: homelab-secrets
       ready: true
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
   steps:
     - name: cloudflare-dns-token
       resources:
@@ -59,7 +63,7 @@ spec:
             chart:
               spec:
                 chart: external-dns
-                version: "1.24.0"
+                version: << inputs.versions.networking.externalDns >>
                 sourceRef:
                   kind: HelmRepository
                   name: external-dns

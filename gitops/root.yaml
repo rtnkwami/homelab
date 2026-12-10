@@ -6,6 +6,10 @@ metadata:
   annotations:
     fluxcd.controlplane.io/reconcileEvery: 3m
 spec:
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
   steps:
     - name: fluxcd
       resources:
@@ -18,7 +22,7 @@ spec:
               fluxcd.controlplane.io/prune: disabled
           spec:
             distribution:
-              version: "2.9.x"
+              version: << inputs.versions.flux.fluxCD >>
               registry: "ghcr.io/fluxcd"
             components:
               - source-controller
