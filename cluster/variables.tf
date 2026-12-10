@@ -2,10 +2,6 @@ variable "cluster_name" {
   type = string
 }
 
-variable "tailnet" {
-  type = string
-}
-
 variable "oidc" {
   type = object({
     issuer    = string
