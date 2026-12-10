@@ -52,6 +52,10 @@ spec:
         descheduler: 0.37.0
         #
         reloader: 2.2.21
+        #
+        vpa: 0.18.0
+        #
+        goldilocks: 11.3.2
 
     accountId: "913509421780"
     clusterName: homelab

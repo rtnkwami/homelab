@@ -1,0 +1,142 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: resource-optimization
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: 3m
+spec:
+  dependsOn:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: cert-manager
+      namespace: cert-manager
+      ready: true
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
+  steps:
+    - name: vertical-pod-autoscaler
+      resources:
+        - apiVersion: source.toolkit.fluxcd.io/v1
+          kind: HelmRepository
+          metadata:
+            name: k8s-autoscalers
+            namespace: kube-system
+          spce:
+            interval: 30m
+            url: https://kubernetes.github.io/autoscaler
+
+        - apiVersion: helm.toolkit.fluxcd.io/v2
+          kind: HelmRelease
+          metadata:
+            name: vertical-pod-autoscaler
+            namespace: kube-system
+          spec:
+            chart:
+              spec:
+                sourceRef:
+                  kind: HelmRepository
+                  name: k8s-autoscalers
+                chart: vertical-pod-autoscaler
+                version: << inputs.versions.utilities.vpa >>
+                interval: 15m
+            releaseName: vpa
+            driftDetection:
+              mode: enabled
+            interval: 3m
+            values:
+              admissionController:
+                enabled: false
+              updater:
+                enabled: false
+              recommender:
+                nodeSelector:
+                  node-role.kubernetes.io/control-plane: ""
+                tolerations:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: Exists
+                topologySpreadConstraints:
+                  - topologyKey: "topology.kubernetes.io/zone"
+                    maxSkew: 1
+                    minDomains: 2
+                    whenUnsatisfiable: DoNotSchedule
+                    labelSelector:
+                      matchLabels:
+                        app.kubernetes.io/instance: vpa
+                    matchLabelKeys: ["pod-template-hash"]
+
+    - name: goldilocks
+      resources:
+        - apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: goldilocks
+            annotations:
+              fluxcd.controlplane.io/prune: disabled
+
+        - apiVersion: source.toolkit.fluxcd.io/v1
+          kind: HelmRepository
+          metadata:
+            name: fairwinds
+            namespace: goldilocks
+          spce:
+            interval: 30m
+            url: https://charts.fairwinds.com/stable
+
+        - apiVersion: helm.toolkit.fluxcd.io/v2
+          kind: HelmRelease
+          metadata:
+            name: goldilocks
+            namespace: goldilocks
+          spec:
+            chart:
+              spec:
+                sourceRef:
+                  kind: HelmRepository
+                  name: fairwinds
+                chart: goldilocks
+                version: << inputs.versions.utilities.goldilocks >>
+                interval: 15m
+            releaseName: goldilocks
+            driftDetection:
+              mode: enabled
+            interval: 3m
+            values:
+              controller:
+                nodeSelector:
+                  node-role.kubernetes.io/control-plane: ""
+                tolerations:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: Exists
+                topologySpreadConstraints:
+                  - topologyKey: "topology.kubernetes.io/zone"
+                    maxSkew: 1
+                    minDomains: 2
+                    whenUnsatisfiable: DoNotSchedule
+                    labelSelector:
+                      matchLabels:
+                        app.kubernetes.io/instance: goldilocks
+                        app.kubernetes.io/component: controller
+                    matchLabelKeys: ["pod-template-hash"]
+              dashboard:
+                topologySpreadConstraints:
+                  - topologyKey: "topology.kubernetes.io/zone"
+                    maxSkew: 1
+                    minDomains: 2
+                    whenUnsatisfiable: DoNotSchedule
+                    labelSelector:
+                      matchLabels:
+                        app.kubernetes.io/instance: goldilocks
+                        app.kubernetes.io/component: dashboard
+                    matchLabelKeys: ["pod-template-hash"]
+                httpRoute:
+                  enabled: true
+                  annotations:
+                    external-dns.kubernetes.io/cloudflare-proxied: "false"
+                  parentRefs:
+                    - name: tailscale-gateway
+                      namespace: gateway-system
+                  hostnames:
+                    - goldilocks.internal.niovial.io
