@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/fluxcd.controlplane.io/resourceset_v1.json
 apiVersion: fluxcd.controlplane.io/v1
 kind: ResourceSet
 metadata:
@@ -63,7 +64,7 @@ spec:
             type: ingress
             replicas: 2
             proxyClass: ts-gateway-ha
-    
+
     - name: gateway-config
       resources:
         - apiVersion: v1
@@ -132,4 +133,3 @@ spec:
                   mode: Terminate
                   certificateRefs:
                     - name: internal-niovial-io-tls
-    
