@@ -4,10 +4,10 @@ network_cidr = "10.128.0.0/16"
 
 tailnet = "taildbf360.ts.net"
 
-controlplane_server_type = "cx33"
+controlplane_server_type = "cpx22"
 
 versions = {
-  talos              = "v1.14.7"
+  talos              = "v1.14.8"
   k8s                = "v1.36.1"
   hcloud_ccm         = "1.36.0"
   tuppr              = "0.5.16"

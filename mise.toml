@@ -7,4 +7,4 @@ opentofu = "1.13"
 
 helm = "4.2.4"
 
-kubectl = "1.36.1"
+talosctl = "1.14.8"
