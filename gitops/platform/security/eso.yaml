@@ -89,11 +89,17 @@ spec:
                 annotations:
                   eks.amazonaws.com/role-arn: arn:aws:iam::<< inputs.accountId >>:role/homelab/external-secrets-operator
               replicaCount: 2
+              resources:
+                requests: { cpu: 10m, memory: 128Mi }
+                limits: { memory: 128Mi }
               leaderElect: true
               podDisruptionBudget:
                 enabled: true
               webhook:
                 replicaCount: 2
+                resources:
+                  requests: { cpu: 10m, memory: 200Mi }
+                  limits: { memory: 200Mi }
                 podDisruptionBudget:
                   enabled: true
                 certManager:

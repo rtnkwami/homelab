@@ -51,6 +51,9 @@ spec:
             - key: node-role.kubernetes.io/control-plane
               operator: Exists
           replicas: 2
+          resources:
+            requests: { cpu: 10m, memory: 128Mi }
+            limits: { memory: 128Mi }
           topologySpreadConstraints:
             - topologyKey: "topology.kubernetes.io/zone"
               maxSkew: 1

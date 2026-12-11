@@ -76,6 +76,9 @@ spec:
             driftDetection:
               mode: enabled
             values:
+              resources:
+                requests: { cpu: 10m, memory: 138Mi }
+                limits: { memory: 138Mi }
               policy: sync
               nodeSelector:
                 node.niovial.io/pool: system

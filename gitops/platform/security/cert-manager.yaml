@@ -64,6 +64,9 @@ spec:
               operator: Equal
               value: system
           replicaCount: 2
+          resources:
+            requests: { cpu: 10m, memory: 128Mi }
+            limits: { memory: 128Mi }
           podDisruptionBudget:
             enabled: true
           crds:
@@ -82,6 +85,9 @@ spec:
               matchLabelKeys: ["pod-template-hash"]
           webhook:
             replicaCount: 2
+            resources:
+              requests: { cpu: 10m, memory: 128Mi }
+              limits: { memory: 128Mi }
             podDisruptionBudget:
               enabled: true
             tolerations:
@@ -100,6 +106,9 @@ spec:
                 matchLabelKeys: ["pod-template-hash"]
           cainjector:
             replicaCount: 2
+            resources:
+              requests: { cpu: 10m, memory: 128Mi }
+              limits: { memory: 128Mi }
             podDisruptionBudget:
               enabled: true
             tolerations:
@@ -117,7 +126,11 @@ spec:
                     app.kubernetes.io/instance: cert-manager
                 matchLabelKeys: ["pod-template-hash"]
           startupapicheck:
+            resources:
+              requests: { cpu: 10m, memory: 128Mi }
+              limits: { memory: 128Mi }
             tolerations:
               - key: node.niovial.io/pool
                 operator: Equal
                 value: system
+

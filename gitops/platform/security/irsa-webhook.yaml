@@ -50,6 +50,9 @@ spec:
           config:
             defaultAwsRegion: << inputs.clusterName >>
           replicaCount: 2
+          resources:
+            requests: { cpu: 10m, memory: 128Mi }
+            limits: { memory: 128Mi }
           podDisruptionBudget:
             enabled: true
             minAvailable: 1

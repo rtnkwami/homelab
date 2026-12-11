@@ -57,6 +57,9 @@ spec:
           mode: enabled
         values:
           replicaCount: 2
+          resources:
+            requests: { cpu: 23m, memory: 128Mi }
+            limits: { memory: 128Mi }
           nodeSelector:
             node.niovial.io/pool: system
           tolerations:

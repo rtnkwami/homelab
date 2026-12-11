@@ -100,9 +100,8 @@ spec:
               memory:
                 targetAverageUtilization: 70
               resources:
-                requests:
-                  cpu: 256m
-                  memory: 500Mi
+                requests: { cpu: 100m, memory: 256Mi }
+                limits: { memory: 256Mi }
               nodeSelector:
                 node.niovial.io/pool: system
               tolerations:

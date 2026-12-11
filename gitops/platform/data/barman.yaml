@@ -37,6 +37,9 @@ spec:
         driftDetection:
           mode: enabled
         values:
+          resources:
+            requests: { cpu: 10m, memory: 128Mi }
+            limits: { memory: 128Mi }
           replicaCount: 2
           nodeSelector:
             node.niovial.io/pool: system

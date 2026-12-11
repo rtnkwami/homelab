@@ -52,6 +52,9 @@ spec:
           reloader:
             enableHA: true
             deployment:
+              resources:
+                requests: { cpu: 10m, memory: 128Mi }
+                limits: { memory: 128Mi }
               replicas: 2
               nodeSelector:
                 node-role.kubernetes.io/control-plane: ""
