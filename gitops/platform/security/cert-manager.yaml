@@ -23,7 +23,7 @@ spec:
       metadata:
         name: cert-manager
         labels:
-          goldilocks.fairwinds.com/enabled: true
+          goldilocks.fairwinds.com/enabled: "true"
         annotations:
           fluxcd.controlplane.io/prune: disabled
 
