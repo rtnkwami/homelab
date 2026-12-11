@@ -89,6 +89,15 @@ spec:
               presets: ["statefulset", "clustered", "medium"]
               controller:
                 replicas: 2
+                topologySpreadConstraints:
+                  - topologyKey: "topology.kubernetes.io/zone"
+                    maxSkew: 1
+                    minDomains: 2
+                    whenUnsatisfiable: DoNotSchedule
+                    labelSelector:
+                      matchLabels:
+                        app.kubernetes.io/name: metrics-collector
+                    matchLabelKeys: ["pod-template-hash"]
                 podAnnotations:
                   reloader.stakater.com/auto: "true"
             logs-collector:
