@@ -22,6 +22,8 @@ spec:
       kind: Namespace
       metadata:
         name: cnpg-system
+        labels:
+          goldilocks.fairwinds.com/enabled: true
         annotations:
           fluxcd.controlplane.io/prune: disabled
 

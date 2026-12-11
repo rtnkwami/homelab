@@ -25,6 +25,8 @@ spec:
           kind: Namespace
           metadata:
             name: external-secrets
+            labels:
+              goldilocks.fairwinds.com/enabled: true
             annotations:
               fluxcd.controlplane.io/prune: disabled
 

@@ -68,6 +68,8 @@ spec:
           kind: Namespace
           metadata:
             name: goldilocks
+            labels:
+              goldilocks.fairwinds.com/enabled: true
             annotations:
               fluxcd.controlplane.io/prune: disabled
 
@@ -135,3 +137,12 @@ spec:
                       namespace: gateway-system
                   hostnames:
                     - goldilocks.internal.niovial.io
+
+    - name: enroll-kube-system-resource-optimization
+      resources:
+        - apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: kube-system
+            labels:
+              goldilocks.fairwinds.com/enabled: true

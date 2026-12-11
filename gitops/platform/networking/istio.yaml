@@ -27,6 +27,7 @@ spec:
             name: istio-system
             labels:
               pod-security.kubernetes.io/enforce: privileged
+              goldilocks.fairwinds.com/enabled: true
             annotations:
               fluxcd.controlplane.io/prune: disabled
 
