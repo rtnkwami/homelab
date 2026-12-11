@@ -90,7 +90,7 @@ spec:
               controller:
                 replicas: 2
                 topologySpreadConstraints:
-                  - topologyKey: "topology.kubernetes.io/zone"
+                  - topologyKey: "kubernetes.io/hostname"
                     maxSkew: 1
                     minDomains: 2
                     whenUnsatisfiable: DoNotSchedule
