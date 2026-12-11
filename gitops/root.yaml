@@ -96,6 +96,8 @@ spec:
           metadata:
             name: homelab
             namespace: flux-system
+            annotations:
+              fluxcd.controlplane.io/prune: disabled
           spec:
             interval: 1m
             url: https://github.com/rtnkwami/homelab.git
