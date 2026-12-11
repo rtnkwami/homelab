@@ -19,7 +19,7 @@ spec:
           metadata:
             name: k8s-autoscalers
             namespace: kube-system
-          spce:
+          spec:
             interval: 30m
             url: https://kubernetes.github.io/autoscaler
 
