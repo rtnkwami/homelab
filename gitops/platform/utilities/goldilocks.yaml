@@ -149,6 +149,8 @@ spec:
             name: kube-system
             labels:
               goldilocks.fairwinds.com/enabled: "true"
+            annotations:
+              fluxcd.controlplane.io/prune: disabled
 
         - apiVersion: v1
           kind: Namespace
@@ -156,3 +158,5 @@ spec:
             name: flux-system
             labels:
               goldilocks.fairwinds.com/enabled: "true"
+            annotations:
+              fluxcd.controlplane.io/prune: disabled
