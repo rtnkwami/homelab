@@ -47,6 +47,9 @@ spec:
               updater:
                 enabled: false
               recommender:
+                extraArgs:
+                  pod-recommendation-min-cpu-millicores: 0
+                  pod-recommendation-min-memory-mb: 0
                 nodeSelector:
                   node-role.kubernetes.io/control-plane: ""
                 tolerations:
