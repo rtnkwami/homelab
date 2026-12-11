@@ -12,6 +12,15 @@ spec:
       kind: ResourceSetInputProvider
       name: platform-config
   resources:
+    - apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: kube-reloader
+        labels:
+          goldilocks.fairwinds.com/enabled: "true"
+        annotations:
+          fluxcd.controlplane.io/prune: disabled
+
     - apiVersion: source.toolkit.fluxcd.io/v1
       kind: HelmRepository
       metadata:
