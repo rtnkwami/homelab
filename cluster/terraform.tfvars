@@ -12,9 +12,7 @@ versions = {
   talos_ccm          = "0.5.8"
   hcloud_csi         = "2.23.0"
   cilium             = "1.20.1"
-  gwAPI              = "v1.6.1"
   cluster_autoscaler = "9.59.0"
-  metrics_server     = "3.14.0"
   spegel             = "0.7.4"
 }
 

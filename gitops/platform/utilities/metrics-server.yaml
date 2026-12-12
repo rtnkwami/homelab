@@ -1,0 +1,58 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: metrics-server
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: 3m
+spec:
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: HelmRepository
+      metadata:
+        name: kube-metrics-server
+        namespace: kube-system
+      spec:
+        interval: 30m
+        url: https://kubernetes-sigs.github.io/metrics-server
+
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: kube-metrics-server
+        namespace: kube-system
+      spec:
+        chart:
+          spec:
+            sourceRef:
+              kind: HelmRepository
+              name: metrics-server
+            chart: metrics-server
+            version: << inputs.versions.utilities.metricsServer >>
+            interval: 15m
+        releaseName: kube-metrics-server
+        interval: 3m
+        driftDetection:
+          mode: enabled
+        values:
+          nodeSelector:
+            node-role.kubernetes.io/control-plane: ""
+          tolerations:
+            - key: node-role.kubernetes.io/control-plane
+              value: Exists
+          podDisruptionBudget:
+            enabled: true
+            minAvailable: 1
+          topologySpreadConstraints:
+            - topologyKey: topology.kubernetes.io/zone
+              maxSkew: 1
+              minDomains: 1
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/instance: kube-metrics-server
+              matchLabelKeys: ["pod-template-hash"]

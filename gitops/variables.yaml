@@ -50,6 +50,8 @@ spec:
         k8sMonitoring: 4.6.3
       utilities:
         #
+        metricsServer: 3.14.0
+        #
         descheduler: 0.37.0
         #
         reloader: 2.2.21
