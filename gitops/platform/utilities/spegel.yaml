@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/fluxcd.controlplane.io/resourceset_v1.json
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: spegel
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: 3m
+spec:
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
+  resources:
+    - apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: spegel
+        labels:
+          pod-security.kubernetes.io/enforce: privileged
+
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: HelmRepository
+      metadata:
+        name: spegel
+        namespace: spegel
+      spec:
+        interval: 30m
+        type: oci
+        url: oci://ghcr.io/spegel-org/helm-charts
+
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: spegel
+        namespace: spegel
+      spec:
+        chart:
+          spec:
+            sourceRef:
+              kind: HelmRepository
+              name: spegel
+            chart: spegel
+            version: << inputs.versions.utilities.spegel >>
+            interval: 15m
+        releaseName: spegel
+        interval: 3m
+        driftDetection:
+          mode: enabled
+        values:
+          spegel:
+            containerdRegistryConfigPath: "/etc/cri/conf.d/hosts"
