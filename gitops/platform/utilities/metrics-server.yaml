@@ -43,7 +43,7 @@ spec:
             node-role.kubernetes.io/control-plane: ""
           tolerations:
             - key: node-role.kubernetes.io/control-plane
-              value: Exists
+              operator: Exists
           podDisruptionBudget:
             enabled: true
             minAvailable: 1
