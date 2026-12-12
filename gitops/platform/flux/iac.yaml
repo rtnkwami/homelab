@@ -39,7 +39,7 @@ spec:
         name: role-creator
         namespace: flux-system
         annotations:
-          flxucd.controlplane.io/prune: disabled
+          fluxcd.controlplane.io/prune: disabled
       roleRef:
         apiGroup: rbac.authorization.k8s.io
         kind: ClusterRole
