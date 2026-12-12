@@ -93,9 +93,7 @@ resource "helm_release" "cluster_autoscaler" {
       }]
       # REF: https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md#what-are-the-parameters-to-ca
       extraArgs = {
-        # priority is used here because cheaper nodes are preferred to expensive
-        # nodes where available.
-        expander = "priority,least-nodes"
+        expander = "most-pods,least-nodes"
         # increase reactivity of cluster autoscaler
         scale-down-unneeded-time         = "1m"
         scale-down-delay-after-add       = "1m"
@@ -104,15 +102,6 @@ resource "helm_release" "cluster_autoscaler" {
         unremovable-node-recheck-timeout = "30s"
         ignore-daemonsets-utilization    = "true"
         max-drain-parallelism            = 10
-      }
-      # Configure node groups based on cost and capacity.
-      # Prefer cheaper nodes where possible
-      expanderPriorities = {
-        "100" = [".*-cx23-.*"]
-        "90"  = [".*-cx33-.*"]
-        "80"  = [".*-cx43-.*", ".*-cpx22-.*"]
-        "70"  = [".*-cpx32-.*", ".*-ccx13-.*"]
-        "60"  = [".*-cpx42-.*", ".*-ccx23-.*"]
       }
       autoscalingGroups = [
         for pool in local._autoscaler_nodepools : {
