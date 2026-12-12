@@ -6,7 +6,7 @@ controlplane_server_type = "cx33"
 
 versions = {
   talos              = "v1.14.7"
-  k8s                = "v1.36.1"
+  k8s                = "v1.36.7"
   hcloud_ccm         = "1.36.0"
   tuppr              = "0.5.16"
   talos_ccm          = "0.5.8"
