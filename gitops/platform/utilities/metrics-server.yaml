@@ -30,8 +30,8 @@ spec:
           spec:
             sourceRef:
               kind: HelmRepository
-              name: metrics-server
-            chart: metrics-server
+              name: kube-metrics-server
+              chart: metrics-server
             version: << inputs.versions.utilities.metricsServer >>
             interval: 15m
         releaseName: kube-metrics-server
