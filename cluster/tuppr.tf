@@ -1,12 +1,8 @@
-# NOTE: Tuppr is used solely for talos node upgrades. When it comes to
-# Kubernetes upgrades, talos_cluster handles the entire upgrade process,
-# even for nodes created via cluster autoscaler. As such it sn't necessary
-# for tuppr to take over k8s upgrades. However, when it comes to talos os
-# upgrades themselves, there is no way to propagate os upgrades to autoscaled
-# nodes. Because of this, tuppr exists to take over such upgrades.
-
 resource "helm_release" "tuppr" {
-  depends_on = [data.talos_cluster_health.this]
+  depends_on = [
+    data.talos_cluster_health.this,
+    helm_release.cilium
+  ]
 
   provider = helm.deploy
 

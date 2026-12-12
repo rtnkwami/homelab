@@ -1,10 +1,13 @@
-data "helm_template" "cilium" {
-  name         = "cilium"
-  chart        = "cilium"
-  repository   = "oci://quay.io/cilium/charts"
-  namespace    = "kube-system"
-  version      = var.versions.cilium
-  kube_version = var.versions.k8s
+resource "helm_release" "cilium" {
+  depends_on = [data.talos_cluster_health.this]
+
+  provider = helm.deploy
+
+  name       = "cilium"
+  chart      = "cilium"
+  repository = "oci://quay.io/cilium/charts"
+  version    = var.versions.cilium
+  namespace  = "kube-system"
 
   values = [
     yamlencode({
@@ -69,11 +72,6 @@ data "helm_template" "cilium" {
         }
       }
       hubble = {
-        tls = {
-          auto = {
-            method = "cronJob"
-          }
-        }
         ui = {
           enabled     = true
           rollOutPods = true
@@ -117,24 +115,7 @@ data "helm_template" "cilium" {
           }]
         }
       }
-      certgen = {
-        nodeSelector = {
-          "node-role.kubernetes.io/control-plane" = ""
-        }
-        tolerations = [{
-          key      = "node-role.kubernetes.io/control-plane"
-          operator = "Exists"
-        }]
-      }
     })
   ]
 }
 
-locals {
-  cilium_manifest = {
-    apiVersion = "v1alpha1"
-    kind       = "KubeInlineManifestConfig"
-    name       = "cilium"
-    manifest   = data.helm_template.cilium.manifest
-  }
-}

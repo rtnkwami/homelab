@@ -21,3 +21,20 @@ resource "aws_secretsmanager_secret_version" "kubeconfig" {
   secret_string_wo         = talos_cluster_kubeconfig.this.kubeconfig_raw
   secret_string_wo_version = 1
 }
+
+resource "kubectl_manifest" "hcloud_secret" {
+  depends_on = [data.talos_cluster_health.this]
+
+  yaml_body = yamlencode({
+    apiVersion = "v1"
+    kind       = "Secret"
+    metadata = {
+      name      = "hcloud"
+      namespace = "kube-system"
+    }
+    data = {
+      network = base64encode(hcloud_network.this.id)
+      token   = base64encode(var.hcloud_token)
+    }
+  })
+}

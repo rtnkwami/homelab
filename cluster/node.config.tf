@@ -7,17 +7,17 @@ data "aws_secretsmanager_secret_version" "talos_oidc_pki" {
 }
 
 locals {
-  talos_inline_manifests = [
-    local.hcloud_secret_manifest,
-    local.talos_ccm_manifest,
-    local.hcloud_ccm_manifest,
-    local.hcloud_csi_manifest,
-    local.cilium_manifest,
-    local.kube_metrics_server_manifest,
-    local.cluster_autoscaler_manifest,
-    local.asg_config_manifest,
-    local.spegel_manifest
-  ]
+  # talos_inline_manifests = [
+  #   local.hcloud_secret_manifest,
+  #   local.talos_ccm_manifest,
+  #   local.hcloud_ccm_manifest,
+  #   local.hcloud_csi_manifest,
+  #   local.cilium_manifest,
+  #   local.kube_metrics_server_manifest,
+  #   local.cluster_autoscaler_manifest,
+  #   local.asg_config_manifest,
+  #   local.spegel_manifest
+  # ]
 
   controlplane_configuration = [
     {
@@ -135,19 +135,6 @@ data "talos_machine_configuration" "bootstrap" {
   talos_version      = var.versions.talos
   kubernetes_version = var.versions.k8s
   config_patches     = [for document in local.controlplane_configuration : yamlencode(document)]
-}
-
-data "talos_machine_configuration" "controlplane" {
-  cluster_name       = var.cluster_name
-  machine_type       = "controlplane"
-  machine_secrets    = talos_machine_secrets.this.machine_secrets
-  cluster_endpoint   = "https://${hcloud_load_balancer_network.this.ip}:6443"
-  talos_version      = var.versions.talos
-  kubernetes_version = var.versions.k8s
-  config_patches = concat(
-    [for document in local.controlplane_configuration : yamlencode(document)],
-    [for manifest in local.talos_inline_manifests : yamlencode(manifest)]
-  )
 }
 
 locals {

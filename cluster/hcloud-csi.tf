@@ -1,10 +1,16 @@
-data "helm_template" "hcloud_csi" {
-  name = "hcloud-csi"
-  chart = "hcloud-csi"
+resource "helm_release" "hcloud_csi" {
+  depends_on = [
+    data.talos_cluster_health.this,
+    kubectl_manifest.hcloud_secret
+  ]
+
+  provider = helm.deploy
+
+  name       = "hcloud-csi"
+  chart      = "hcloud-csi"
   repository = "https://charts.hetzner.cloud"
-  namespace = "kube-system"
-  version = var.versions.hcloud_csi
-  kube_version = var.versions.k8s
+  version    = var.versions.hcloud_csi
+  namespace  = "kube-system"
 
   # helm chart also installs a default storage class  
   values = [
@@ -14,13 +20,13 @@ data "helm_template" "hcloud_csi" {
           "node-role.kubernetes.io/control-plane" = ""
         }
         tolerations = [{
-            key = "node-role.kubernetes.io/control-plane"
-            operator = "Exists"
+          key      = "node-role.kubernetes.io/control-plane"
+          operator = "Exists"
         }]
         replicaCount = 3
         topologySpreadConstraints = [{
-          topologyKey       = "topology.kubernetes.io/zone"
-          maxSkew           = 1
+          topologyKey = "topology.kubernetes.io/zone"
+          maxSkew     = 1
           # if other control plane nodes are not ready, wait until ready
           # before attempting to schedule pods
           minDomains        = 3
@@ -38,11 +44,3 @@ data "helm_template" "hcloud_csi" {
   ]
 }
 
-locals {
-  hcloud_csi_manifest = {
-    apiVersion = "v1alpha1"
-    kind =  "KubeInlineManifestConfig"
-    name     = "hcloud-csi"
-    manifest = data.helm_template.hcloud_csi.manifest
-  }
-}

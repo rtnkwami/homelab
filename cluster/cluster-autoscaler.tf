@@ -7,13 +7,61 @@ locals {
   }
 }
 
-data "helm_template" "cluster_autoscaler" {
-  name         = "cluster-autoscaler"
-  chart        = "cluster-autoscaler"
-  repository   = "https://kubernetes.github.io/autoscaler"
-  namespace    = "kube-system"
-  version      = var.versions.cluster_autoscaler
-  kube_version = var.versions.k8s
+resource "kubectl_manifest" "cluster_autoscaler_config" {
+  depends_on = [data.talos_cluster_health.this]
+
+  server_side_apply = true
+  yaml_body = yamlencode({
+    apiVersion = "v1"
+    kind       = "Secret"
+    metadata = {
+      name      = "ca-node-config"
+      namespace = "kube-system"
+    }
+    data = {
+      node-groups = base64encode(
+        jsonencode({
+          imagesForArch = {
+            amd64 = tostring(imager_image.this.image_id)
+          }
+          nodeConfigs = {
+            for pool in local._autoscaler_nodepools : pool.name => {
+              cloudInit     = data.talos_machine_configuration.worker[pool.name].machine_configuration
+              subnetIPRange = pool.subnet
+              labels = merge(
+                # NOTE: Although this label is added by default via the k8s control plane, cluster autoscaler
+                # sees only the current labels of a node template and not the potential labels. As such,
+                # this is needed to prevent issues where workloads with this default node selector
+                # fail to schedule.
+                {
+                  "kubernetes.io/os"            = "linux",
+                  "topology.kubernetes.io/zone" = local._autoscaler_zones[pool.location]
+                },
+                pool.labels
+              )
+              taints = pool.taints
+            }
+          }
+        })
+      )
+    }
+  })
+}
+
+resource "helm_release" "cluster_autoscaler" {
+  depends_on = [
+    data.talos_cluster_health.this,
+    kubectl_manifest.hcloud_secret,
+    kubectl_manifest.cluster_autoscaler_config
+  ]
+
+  provider = helm.deploy
+
+  name       = "cluster-autoscaler"
+  chart      = "cluster-autoscaler"
+  repository = "https://kubernetes.github.io/autoscaler"
+  version    = var.versions.cluster_autoscaler
+  namespace  = "kube-system"
 
   values = [
     yamlencode({
@@ -28,7 +76,7 @@ data "helm_template" "cluster_autoscaler" {
       replicaCount = 3
       deployment = {
         annotations = {
-          "secret.reloader.stakater.com/reload" = "asg-config"
+          "secret.reloader.stakater.com/reload" = "ca-node-config"
         }
       }
       topologySpreadConstraints = [{
@@ -88,66 +136,16 @@ data "helm_template" "cluster_autoscaler" {
       extraVolumeSecrets = {
         # see asg config below
         asg-config = {
-          name      = "asg-config"
-          mountPath = "/asg"
+          name      = "ca-node-config"
+          mountPath = "/node-config"
         }
       }
       extraEnv = {
         HCLOUD_SSH_KEY             = tostring(hcloud_ssh_key.this.id)
         HCLOUD_NETWORK             = tostring(hcloud_network.this.id)
-        HCLOUD_CLUSTER_CONFIG_FILE = "/asg/config"
+        HCLOUD_CLUSTER_CONFIG_FILE = "/node-config/node-groups"
       }
     })
   ]
 }
 
-locals {
-  cluster_autoscaler_manifest = {
-    apiVersion = "v1alpha1"
-    kind       = "KubeInlineManifestConfig"
-    name       = "cluster-autoscaler"
-    manifest   = data.helm_template.cluster_autoscaler.manifest
-  }
-
-  asg_config_manifest = {
-    apiVersion = "v1alpha1"
-    kind       = "KubeInlineManifestConfig"
-    name       = "cluster-autoscaler-config"
-    manifest = yamlencode({
-      apiVersion = "v1"
-      kind       = "Secret"
-      type       = "Opaque"
-      metadata = {
-        name      = "asg-config"
-        namespace = "kube-system"
-      }
-      data = {
-        config = base64encode(
-          jsonencode({
-            imagesForArch = {
-              amd64 = tostring(imager_image.this.image_id)
-            }
-            nodeConfigs = {
-              for pool in local._autoscaler_nodepools : pool.name => {
-                cloudInit     = data.talos_machine_configuration.worker[pool.name].machine_configuration
-                subnetIPRange = pool.subnet
-                labels = merge(
-                  # NOTE: Although this label is added by default via the k8s control plane, cluster autoscaler
-                  # sees only the current labels of a node template and not the potential labels. As such,
-                  # this is needed to prevent issues where workloads with this default node selector
-                  # fail to schedule.
-                  {
-                    "kubernetes.io/os"            = "linux",
-                    "topology.kubernetes.io/zone" = local._autoscaler_zones[pool.location]
-                  },
-                  pool.labels
-                )
-                taints = pool.taints
-              }
-            }
-          })
-        )
-      }
-    })
-  }
-}

@@ -1,10 +1,13 @@
-data "helm_template" "talos_ccm" {
-  name = "talos-cloud-controller-manager"
-  chart = "talos-cloud-controller-manager"
+resource "helm_release" "talos_ccm" {
+  depends_on = [data.talos_cluster_health.this]
+
+  provider = helm.deploy
+
+  name       = "talos-cloud-controller-manager"
+  chart      = "talos-cloud-controller-manager"
   repository = "oci://ghcr.io/siderolabs/charts"
-  namespace = "kube-system"
-  version = var.versions.talos_ccm
-  kube_version = var.versions.k8s
+  version    = var.versions.talos_ccm
+  namespace  = "kube-system"
 
   values = [yamlencode({
     daemonSet = {
@@ -18,11 +21,3 @@ data "helm_template" "talos_ccm" {
   })]
 }
 
-locals {
-  talos_ccm_manifest = {
-    apiVersion = "v1alpha1"
-    kind =  "KubeInlineManifestConfig"
-    name = "talos-ccm"
-    manifest = data.helm_template.talos_ccm.manifest
-  }
-}

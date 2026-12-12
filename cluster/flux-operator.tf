@@ -1,5 +1,8 @@
 resource "helm_release" "flux_operator" {
-  depends_on = [data.talos_cluster_health.this]
+  depends_on = [
+    data.talos_cluster_health.this,
+    helm_release.cilium
+  ]
 
   provider = helm.deploy
 
@@ -21,6 +24,7 @@ resource "helm_release" "flux_operator" {
     })
   ]
 
+  # NOTE: Managed by flux instead of terraform, because it doesn't need to exist during cluster bootstrap
   lifecycle {
     ignore_changes = all
   }
