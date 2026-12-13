@@ -110,10 +110,10 @@ spec:
             name: bootstrap
             namespace: flux-system
           spec:
-            interval: 3m
             sourceRef:
               kind: GitRepository
               name: homelab
               namespace: flux-system
+            interval: 3m
             path: gitops
             prune: true
