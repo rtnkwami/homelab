@@ -1,5 +1,6 @@
 locals {
   os_snapshot_label = "talos-${var.versions.talos}-tailscale-x86"
+  raw_talos_label   = "talos-${var.versions.talos}-x86"
 }
 
 data "talos_image_factory_extensions_versions" "this" {
@@ -45,3 +46,31 @@ resource "imager_image" "this" {
   }
 }
 
+resource "talos_image_factory_schematic" "raw_talos" {
+  schematic = yamlencode({})
+}
+
+data "talos_image_factory_urls" "raw_talos" {
+  talos_version = var.versions.talos
+  schematic_id  = talos_image_factory_schematic.raw_talos.id
+  platform      = "hcloud"
+}
+
+resource "imager_image" "raw_talos" {
+  image_url    = data.talos_image_factory_urls.raw_talos.urls.disk_image
+  architecture = "x86"
+  location     = "hel1"
+  description  = local.raw_talos_label
+
+  labels = {
+    os = local.raw_talos_label
+  }
+
+  timeouts {
+    create = "10m"
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}

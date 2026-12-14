@@ -22,7 +22,7 @@ resource "kubectl_manifest" "cluster_autoscaler_config" {
       node-groups = base64encode(
         jsonencode({
           imagesForArch = {
-            amd64 = tostring(imager_image.this.image_id)
+            amd64 = tostring(imager_image.raw_talos.image_id)
           }
           nodeConfigs = {
             for pool in local._autoscaler_nodepools : pool.name => {
