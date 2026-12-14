@@ -30,6 +30,7 @@ data "talos_image_factory_urls" "this" {
 resource "imager_image" "this" {
   image_url    = data.talos_image_factory_urls.this.urls.disk_image
   architecture = "x86"
+  server_type  = "cpx22"
   location     = "hel1"
   description  = local.os_snapshot_label
 
@@ -60,6 +61,7 @@ resource "imager_image" "raw_talos" {
   image_url    = data.talos_image_factory_urls.raw_talos.urls.disk_image
   architecture = "x86"
   location     = "hel1"
+  server_type  = "cpx22"
   description  = local.raw_talos_label
 
   labels = {
