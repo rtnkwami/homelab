@@ -89,7 +89,7 @@ spec:
                   reloader.stakater.com/auto: "true"
                 replicas: 3
                 topologySpreadConstraints:
-                  - topologyKey: kubernetes.io/hostname
+                  - topologyKey: topology.kubernetes.io/zone
                     maxSkew: 1
                     minDomains: 3
                     whenUnsatisfiable: DoNotSchedule
