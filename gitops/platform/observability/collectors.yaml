@@ -82,7 +82,19 @@ spec:
                 matchLabelKeys: ["pod-template-hash"]
 
           collectors:
-            metrics-collector:
+            cluster-metrics-collector:
+              presets: ["clustered", "statefulset", medium]
+              controller:
+                podAnnotations:
+                  reloader.stakater.com/auto: "true"
+                topologySpreadConstraints:
+                  - topologyKey: kubernetes.io/hostname
+                    maxSkew: 1
+                    minDomains: 3
+                    labelSelector:
+                      matchLabels:
+                        app.kubernetes.io/name: cluster-metrics-collector
+            node-metrics-collector:
               presets: ["daemonset", "linux-host-monitor", "small"]
               controller:
                 podAnnotations:
@@ -114,7 +126,7 @@ spec:
 
           clusterMetrics:
             enabled: true
-            collector: metrics-collector
+            collector: cluster-metrics-collector
             destinations: [vm-primary, vm-replica]
             kube-state-metrics:
               enabled: true
@@ -123,7 +135,7 @@ spec:
 
           hostMetrics:
             enabled: true
-            collector: metrics-collector
+            collector: node-metrics-collector
             destinations: [vm-primary, vm-replica]
             linuxHosts:
               enabled: true
