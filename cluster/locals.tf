@@ -40,20 +40,6 @@ locals {
   ])
 
   _nodepools = {
-    system = {
-      min    = 0
-      max    = 5
-      subnet = local.network_cidrs.app
-      labels = {
-        "node.niovial.io/pool" = "system"
-      }
-      taints = [{
-        key    = "node.niovial.io/pool"
-        value  = "system"
-        effect = "NoSchedule"
-      }]
-    }
-
     general = {
       min    = 0
       max    = 20
