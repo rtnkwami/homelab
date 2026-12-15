@@ -42,6 +42,8 @@ spec:
       metadata:
         name: cert-manager
         namespace: cert-manager
+        annotations:
+          fluxcd.controlplane.io/prune: disabled
       spec:
         chart:
           spec:
@@ -133,4 +135,3 @@ spec:
               - key: node.niovial.io/pool
                 operator: Equal
                 value: system
-
