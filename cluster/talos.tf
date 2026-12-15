@@ -77,6 +77,8 @@ resource "talos_cluster" "this" {
 }
 
 data "talos_cluster_health" "this" {
+  depends_on = [talos_machine.controlplane_2]
+
   client_configuration = talos_machine_secrets.this.client_configuration
   # NOTE: I have no idea why, but if I set this to false, this healthcheck hangs forever
   skip_kubernetes_checks = true
@@ -89,6 +91,8 @@ data "talos_cluster_health" "this" {
 }
 
 data "talos_client_configuration" "this" {
+  depends_on = [talos_cluster.this]
+
   cluster_name         = var.cluster_name
   client_configuration = talos_machine_secrets.this.client_configuration
   nodes = [
