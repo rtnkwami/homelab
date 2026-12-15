@@ -81,11 +81,10 @@ spec:
                 limits: { memory: 138Mi }
               policy: sync
               nodeSelector:
-                node.niovial.io/pool: system
+                node-role.kubernetes.io/control-plane: ""
               tolerations:
-                - key: node.niovial.io/pool
-                  operator: Equal
-                  value: system
+                - key: node-role.kubernetes.io/control-plane
+                  operator: Exists
               triggerLoopOnEvent: true
               sources:
                 - service
