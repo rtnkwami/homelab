@@ -83,7 +83,7 @@ spec:
 
           collectors:
             cluster-metrics-collector:
-              presets: ["clustered", "statefulset", medium]
+              presets: ["clustered", "statefulset", "medium"]
               controller:
                 podAnnotations:
                   reloader.stakater.com/auto: "true"
@@ -91,6 +91,7 @@ spec:
                   - topologyKey: kubernetes.io/hostname
                     maxSkew: 1
                     minDomains: 3
+                    whenUnsatisfiable: DoNotSchedule
                     labelSelector:
                       matchLabels:
                         app.kubernetes.io/name: cluster-metrics-collector
