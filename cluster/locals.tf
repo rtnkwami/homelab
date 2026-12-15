@@ -20,7 +20,7 @@ locals {
   }
 
   # NOTE: Autoscaling configuration
-  _nodepool_server_types = ["cx23", "cx33", "cx43"]
+  _nodepool_server_types = ["cx23", "cpx22", "cx33", "cpx32", "cx43"]
 
   _autoscaler_nodepools = flatten([
     for pool, config in local._nodepools : [
