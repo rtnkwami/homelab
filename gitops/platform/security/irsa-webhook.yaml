@@ -33,6 +33,8 @@ spec:
       metadata:
         name: amazon-eks-pod-identity-webhook
         namespace: kube-system
+        annotations:
+          fluxcd.controlplane.io/prune: disabled
       spec:
         chart:
           spec:
