@@ -87,6 +87,7 @@ spec:
               controller:
                 podAnnotations:
                   reloader.stakater.com/auto: "true"
+                replicas: 3
                 topologySpreadConstraints:
                   - topologyKey: kubernetes.io/hostname
                     maxSkew: 1
