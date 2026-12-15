@@ -60,22 +60,21 @@ spec:
               deploy: true
 
           alloy-operator:
-            replicaCount: 2
+            replicaCount: 3
             resources:
               requests: { cpu: 126m, memory: 150Mi }
               limits: { memory: 150Mi }
             podDisruptionBudget:
-              minAvailable: 1
+              minAvailable: 2
             nodeSelector:
-              node.niovial.io/pool: system
+              node-role.kubernetes.io/control-plane: ""
             tolerations:
-              - key: node.niovial.io/pool
-                operator: Equal
-                value: system
+              - key: node-role.kubernetes.io/control-plane
+                operator: Exists
             topologySpreadConstraints:
               - topologyKey: "topology.kubernetes.io/zone"
                 maxSkew: 1
-                minDomains: 2
+                minDomains: 3
                 whenUnsatisfiable: DoNotSchedule
                 labelSelector:
                   matchLabels:
