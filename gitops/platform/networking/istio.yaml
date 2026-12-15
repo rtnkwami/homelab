@@ -93,25 +93,21 @@ spec:
                 interval: 15m
             values:
               profile: ambient
-              autoscaleMin: 2
-              autoscaleMax: 6
-              cpu:
-                targetAverageUtilization: 80
-              memory:
-                targetAverageUtilization: 70
+              autoscaleEnabled: false
+              replicaCount: 3
               resources:
                 requests: { cpu: 100m, memory: 256Mi }
                 limits: { memory: 256Mi }
               nodeSelector:
-                node.niovial.io/pool: system
+                node-role.kubernetes.io/control-plane: ""
               tolerations:
-                - key: node.niovial.io/pool
-                  operator: Equal
-                  value: system
+                - key: node-role.kubernetes.io/control-plane
+                  operator: Exists
               topologySpreadConstraints:
-                - topologyKey: "topology.kubernetes.io/zone"
+                - topologyKey: "kubernetes.io/hostname"
                   maxSkew: 1
-                  whenUnsatisfiable: ScheduleAnyway
+                  minDomains: 3
+                  whenUnsatisfiable: DoNotSchedule
                   labelSelector:
                     matchLabels:
                       app.kubernetes.io/name: istiod

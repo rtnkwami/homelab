@@ -58,8 +58,7 @@ spec:
               requests: { cpu: 10m, memory: 128Mi }
               limits: { memory: 128Mi }
             nodeSelector:
-              node.niovial.io/pool: system
+              node-role.kubernetes.io/control-plane: ""
             tolerations:
-              - key: node.niovial.io/pool
-                operator: Equal
-                value: system
+              - key: node-role.kubernetes.io/control-plane
+                operator: Exists

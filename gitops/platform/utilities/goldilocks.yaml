@@ -61,10 +61,11 @@ spec:
                 tolerations:
                   - key: node-role.kubernetes.io/control-plane
                     operator: Exists
+                replicas: 3
                 topologySpreadConstraints:
                   - topologyKey: "topology.kubernetes.io/zone"
                     maxSkew: 1
-                    minDomains: 2
+                    minDomains: 3
                     whenUnsatisfiable: DoNotSchedule
                     labelSelector:
                       matchLabels:
@@ -110,22 +111,6 @@ spec:
               mode: enabled
             interval: 3m
             values:
-              controller:
-                nodeSelector:
-                  node-role.kubernetes.io/control-plane: ""
-                tolerations:
-                  - key: node-role.kubernetes.io/control-plane
-                    operator: Exists
-                topologySpreadConstraints:
-                  - topologyKey: "topology.kubernetes.io/zone"
-                    maxSkew: 1
-                    minDomains: 2
-                    whenUnsatisfiable: DoNotSchedule
-                    labelSelector:
-                      matchLabels:
-                        app.kubernetes.io/instance: goldilocks
-                        app.kubernetes.io/component: controller
-                    matchLabelKeys: ["pod-template-hash"]
               dashboard:
                 topologySpreadConstraints:
                   - topologyKey: "topology.kubernetes.io/zone"

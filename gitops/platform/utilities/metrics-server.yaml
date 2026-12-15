@@ -45,13 +45,14 @@ spec:
           tolerations:
             - key: node-role.kubernetes.io/control-plane
               operator: Exists
+          replicas: 3
           podDisruptionBudget:
             enabled: true
-            minAvailable: 1
+            minAvailable: 2
           topologySpreadConstraints:
             - topologyKey: topology.kubernetes.io/zone
               maxSkew: 1
-              minDomains: 1
+              minDomains: 3
               whenUnsatisfiable: DoNotSchedule
               labelSelector:
                 matchLabels:

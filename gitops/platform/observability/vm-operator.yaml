@@ -57,11 +57,10 @@ spec:
           mode: enabled
         values:
           nodeSelector:
-            node.niovial.io/pool: system
+            node-role.kubernetes.io/control-plane: ""
           tolerations:
-            - key: node.niovial.io/pool
-              operator: Equal
-              value: system
+            - key: node-role.kubernetes.io/control-plane
+              operator: Exists
           admissionWebhooks:
             certManager:
               enabled: true
@@ -78,7 +77,7 @@ spec:
           topologySpreadConstraints:
             - topologyKey: "topology.kubernetes.io/zone"
               maxSkew: 1
-              minDomains: 2
+              minDomains: 3
               whenUnsatisfiable: DoNotSchedule
               labelSelector:
                 matchLabels:

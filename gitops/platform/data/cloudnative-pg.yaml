@@ -56,20 +56,19 @@ spec:
         driftDetection:
           mode: enabled
         values:
-          replicaCount: 2
+          replicaCount: 3
           resources:
             requests: { cpu: 23m, memory: 128Mi }
             limits: { memory: 128Mi }
           nodeSelector:
-            node.niovial.io/pool: system
+            node-role.kubernetes.io/control-plane: ""
           tolerations:
-            - key: node.niovial.io/pool
-              operator: Equal
-              value: system
+            - key: node-role.kubernetes.io/control-plane
+              operator: Exists
           topologySpreadConstraints:
             - topologyKey: "topology.kubernetes.io/zone"
               maxSkew: 1
-              minDomains: 2
+              minDomains: 3
               whenUnsatisfiable: DoNotSchedule
               labelSelector:
                 matchLabels:
