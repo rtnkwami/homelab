@@ -23,8 +23,6 @@ resource "aws_secretsmanager_secret_version" "kubeconfig" {
 }
 
 resource "kubectl_manifest" "hcloud_secret" {
-  depends_on = [data.talos_cluster_health.this]
-
   yaml_body = yamlencode({
     apiVersion = "v1"
     kind       = "Secret"

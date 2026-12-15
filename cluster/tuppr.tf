@@ -1,8 +1,5 @@
 resource "helm_release" "tuppr" {
-  depends_on = [
-    data.talos_cluster_health.this,
-    helm_release.cilium
-  ]
+  depends_on = [helm_release.cilium]
 
   provider = helm.deploy
 

@@ -8,9 +8,8 @@ locals {
 }
 
 resource "kubectl_manifest" "cluster_autoscaler_config" {
-  depends_on = [data.talos_cluster_health.this]
-
   server_side_apply = true
+
   yaml_body = yamlencode({
     apiVersion = "v1"
     kind       = "Secret"
@@ -50,7 +49,6 @@ resource "kubectl_manifest" "cluster_autoscaler_config" {
 
 resource "helm_release" "cluster_autoscaler" {
   depends_on = [
-    data.talos_cluster_health.this,
     kubectl_manifest.hcloud_secret,
     kubectl_manifest.cluster_autoscaler_config
   ]
@@ -94,8 +92,9 @@ resource "helm_release" "cluster_autoscaler" {
       # REF: https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md#what-are-the-parameters-to-ca
       extraArgs = {
         expander = "most-pods,least-nodes"
-        # increase reactivity of cluster autoscaler
-        scale-down-unneeded-time         = "1m"
+        # NOTE: Give nodes some time before scaling them down as an underutilized node could
+        # be underutilized due to a talos upgrade.
+        scale-down-unneeded-time         = "2m30s"
         scale-down-delay-after-add       = "1m"
         scale-down-delay-after-failure   = "1m"
         scale-down-delay-type-local      = "true"

@@ -1,6 +1,4 @@
 resource "helm_release" "talos_ccm" {
-  depends_on = [data.talos_cluster_health.this]
-
   provider = helm.deploy
 
   name       = "talos-cloud-controller-manager"

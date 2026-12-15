@@ -1,8 +1,5 @@
 resource "helm_release" "hcloud_ccm" {
-  depends_on = [
-    data.talos_cluster_health.this,
-    kubectl_manifest.hcloud_secret
-  ]
+  depends_on = [kubectl_manifest.hcloud_secret]
 
   provider = helm.deploy
 
