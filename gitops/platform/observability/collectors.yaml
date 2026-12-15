@@ -56,8 +56,6 @@ spec:
           # k8s-views-nodes and k8s-views-pods.
 
           telemetryServices:
-            node-exporter:
-              deploy: true
             kube-state-metrics:
               deploy: true
 
@@ -86,18 +84,8 @@ spec:
 
           collectors:
             metrics-collector:
-              presets: ["statefulset", "clustered", "medium"]
+              presets: ["daemonset", "linux-host-monitor", "small"]
               controller:
-                replicas: 2
-                topologySpreadConstraints:
-                  - topologyKey: "kubernetes.io/hostname"
-                    maxSkew: 1
-                    minDomains: 2
-                    whenUnsatisfiable: DoNotSchedule
-                    labelSelector:
-                      matchLabels:
-                        app.kubernetes.io/name: metrics-collector
-                    matchLabelKeys: ["pod-template-hash"]
                 podAnnotations:
                   reloader.stakater.com/auto: "true"
             logs-collector:
@@ -140,6 +128,7 @@ spec:
             destinations: [vm-primary, vm-replica]
             linuxHosts:
               enabled: true
+              source: alloy
 
           clusterEvents:
             enabled: true
