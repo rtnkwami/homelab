@@ -1,5 +1,8 @@
 resource "helm_release" "hcloud_csi" {
-  depends_on = [kubectl_manifest.hcloud_secret]
+  depends_on = [
+    helm_release.cilium,
+    kubectl_manifest.hcloud_secret
+  ]
 
   provider = helm.deploy
 
