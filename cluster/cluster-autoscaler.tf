@@ -8,6 +8,11 @@ locals {
 }
 
 resource "kubectl_manifest" "cluster_autoscaler_config" {
+  depends_on = [
+    hcloud_load_balancer_service.this,
+    hcloud_load_balancer_target.this
+  ]
+
   server_side_apply = true
 
   yaml_body = yamlencode({
@@ -49,6 +54,7 @@ resource "kubectl_manifest" "cluster_autoscaler_config" {
 
 resource "helm_release" "cluster_autoscaler" {
   depends_on = [
+    helm_release.cilium,
     kubectl_manifest.hcloud_secret,
     kubectl_manifest.cluster_autoscaler_config
   ]

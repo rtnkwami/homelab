@@ -21,6 +21,11 @@ resource "aws_secretsmanager_secret_version" "kubeconfig" {
 }
 
 resource "kubectl_manifest" "hcloud_secret" {
+  depends_on = [
+    hcloud_load_balancer_service.this,
+    hcloud_load_balancer_target.this
+  ]
+
   yaml_body = yamlencode({
     apiVersion = "v1"
     kind       = "Secret"
