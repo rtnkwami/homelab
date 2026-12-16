@@ -76,20 +76,6 @@ resource "talos_cluster" "this" {
   }
 }
 
-data "talos_cluster_health" "this" {
-  depends_on = [talos_machine.controlplane_2]
-
-  client_configuration = talos_machine_secrets.this.client_configuration
-  # NOTE: I have no idea why, but if I set this to false, this healthcheck hangs forever
-  skip_kubernetes_checks = true
-  control_plane_nodes = [
-    hcloud_server_network.controlplane_0.ip,
-    hcloud_server_network.controlplane_1.ip,
-    hcloud_server_network.controlplane_2.ip
-  ]
-  endpoints = [hcloud_load_balancer_network.this.ip]
-}
-
 data "talos_client_configuration" "this" {
   depends_on = [talos_cluster.this]
 
