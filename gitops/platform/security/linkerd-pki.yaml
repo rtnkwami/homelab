@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/fluxcd.controlplane.io/resourceset_v1.json
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: linkerd-pki
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: 3m
+spec:
+  wait: true
+  dependsOn:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: external-secrets
+      namespace: external-secrets
+      ready: true
+
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: trust-manager
+      namespace: cert-manager
+      ready: true
+  steps:
+    - name: certificates
+      resources:
+        - apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: linkerd
+            labels:
+              goldilocks.fairwinds.com/enabled: "true"
+              linkerd.io/is-control-plane: "true"
+            annotations:
+              fluxcd.controlplane.io/prune: disabled
+
+        - apiVersion: external-secrets.io/v1
+          kind: ExternalSecret
+          metadata:
+            name: linkerd-trust-anchor
+            namespace: trust-manager
+          spec:
+            secretStoreRef:
+              name: homelab-secrets
+              kind: ClusterSecretStore
+            refreshPolicy: Periodic
+            refreshInterval: 24h
+            data:
+              - secretKey: tls.crt
+                remoteRef:
+                  key: homelab/linkerd-pki
+                  property: ca.crt
+
+        - apiVersion: external-secrets.io/v1
+          kind: ExternalSecret
+          metadata:
+            name: linkerd-identity-issuer
+            namespace: linkerd
+          spec:
+            secretStoreRef:
+              name: homelab-secrets
+              kind: ClusterSecretStore
+            refreshPolicy: Periodic
+            refreshInterval: 24h
+            data:
+              - secretKey: tls.crt
+                remoteRef:
+                  key: homelab/linkerd-pki
+                  property: tls.crt
+
+              - secretKey: tls.key
+                remoteRef:
+                  key: homelab/linkerd-pki
+                  property: tls.key
+
+    - name: trust-bundle
+      resources:
+        - apiVersion: trust.cert-manager.io/v1alpha1
+          kind: Bundle
+          metadata:
+            name: linkerd-identity-trust-roots
+          spec:
+            sources:
+              - secret:
+                  name: linkerd-trust-anchor
+                  key: tls.crt
+            targets:
+              configMap:
+                key: ca-bundle.crt
+              namespaceSelector:
+                matchLabels:
+                  linkerd.io/is-control-plane: "true"
