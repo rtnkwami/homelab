@@ -5,6 +5,6 @@ node = "26"
 
 opentofu = "1.13"
 
-helm = "4.2.4"
+just = "1.59.0"
 
-talosctl = "1.14.8"
+step = "0.31.1"

@@ -12,3 +12,5 @@ mise.local.toml
 .tofu/
 .env
 .env.*
+*.crt
+*.key
