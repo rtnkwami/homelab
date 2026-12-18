@@ -19,6 +19,7 @@ resource "tls_private_key" "talos_oidc_keys" {
 
 resource "aws_secretsmanager_secret" "talos_oidc_pki" {
   name = "homelab/talos-oidc-pki"
+  recovery_window_in_days = 0
 }
 
 resource "aws_secretsmanager_secret_version" "talos_oidc_pki" {
