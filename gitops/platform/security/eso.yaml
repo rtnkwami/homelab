@@ -85,8 +85,6 @@ spec:
                     matchLabelKeys: ["pod-template-hash"]
               serviceAccount:
                 name: external-secrets
-                annotations:
-                  eks.amazonaws.com/role-arn: arn:aws:iam::<< inputs.accountId >>:role/homelab/external-secrets-operator
               replicaCount: 2
               resources:
                 requests: { cpu: 10m, memory: 128Mi }
