@@ -106,6 +106,7 @@ resource "helm_release" "cluster_autoscaler" {
         scale-down-delay-type-local      = "true"
         unremovable-node-recheck-timeout = "30s"
         ignore-daemonsets-utilization    = "true"
+        skip-nodes-with-local-storage    = "false"
         max-drain-parallelism            = 10
       }
       autoscalingGroups = [
