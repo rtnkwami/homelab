@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/fluxcd.controlplane.io/resourceset_v1.json
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: trust-manager
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: 3m
+spec:
+  wait: true
+  dependsOn:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: cert-manager
+      namespace: cert-manager
+      ready: true
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: platform-config
+  resources:
+    - apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: trust-manager
+        labels:
+          goldilocks.fairwinds.com/enabled: "true"
+        annotations:
+          fluxcd.controlplane.io/prune: disabled
+
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: trust-manager
+        namespace: trust-manager
+      spec:
+        chart:
+          spec:
+            chart: trust-manager
+            version: << inputs.versions.security.trustManager >>
+            sourceRef:
+              kind: HelmRepository
+              name: cert-manager
+              namespace: cert-manager
+            interval: 15m
+        releaseName: trust-manager
+        interval: 3m
+        driftDetection:
+          mode: enabled
+        values:
+          app:
+            trust:
+              namespace: trust-manager
+          nodeSelector:
+            node-role.kubernetes.io/control-plane: ""
+          tolerations:
+            - key: node-role.kubernetes.io/control-plane
+              operator: Exists
+          replicaCount: 3
+          resources:
+            requests: { cpu: 10m, memory: 128Mi }
+            limits: { memory: 128Mi }
+          podDisruptionBudget:
+            enabled: true
+            minAvailable: 2
+          topologySpreadConstraints:
+            - topologyKey: "topology.kubernetes.io/zone"
+              maxSkew: 1
+              minDomains: 3
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/instance: trust-manager
+              matchLabelKeys: ["pod-template-hash"]

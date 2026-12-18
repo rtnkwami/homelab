@@ -31,7 +31,11 @@ spec:
         #
         certManager: 1.20.5
         #
+        trustManager: 0.26.0
+        #
         externalSecrets: 2.15.0
+        #
+        linkerd: ""
         #
         irsaWebhook: 2.7.0
       data:
