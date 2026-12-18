@@ -8,12 +8,6 @@ metadata:
     fluxcd.controlplane.io/reconcileEvery: 3m
 spec:
   wait: true
-  dependsOn:
-    - apiVersion: infra.contrib.fluxcd.io/v1alpha2
-      kind: Terraform
-      name: aws-iam-roles
-      namespace: flux-system
-      ready: true
   inputsFrom:
     - apiVersion: fluxcd.controlplane.io/v1
       kind: ResourceSetInputProvider
