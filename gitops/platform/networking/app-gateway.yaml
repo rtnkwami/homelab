@@ -2,7 +2,7 @@
 apiVersion: fluxcd.controlplane.io/v1
 kind: ResourceSet
 metadata:
-  name: app-gateway
+  name: external-gateway
   namespace: flux-system
   annotations:
     fluxcd.controlplane.io/reconcileEvery: 3m
@@ -11,26 +11,21 @@ spec:
   dependsOn:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
-      name: cert-manager
-      namespace: cert-manager
+      name: envoy-gateway
+      namespace: envoy-gateway-system
       ready: true
 
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
-      name: istiod
-      namespace: istio-system
-      ready: true
-
-    - apiVersion: external-secrets.io/v1
-      kind: ClusterSecretStore
-      name: homelab-secrets
+      name: linkerd-control-plane
+      namespace: linkerd
       ready: true
   inputsFrom:
     - apiVersion: fluxcd.controlplane.io/v1
       kind: ResourceSetInputProvider
       name: platform-config
   steps:
-    - name: cert-manager-dns-secret
+    - name: create-cloudflare-dns-secret
       resources:
         - apiVersion: external-secrets.io/v1
           kind: ExternalSecret
@@ -49,7 +44,7 @@ spec:
                   key: homelab/cloudflare-dns
                   property: niovial.io
 
-    - name: cluster-issuer
+    - name: create-cluster-issuer
       resources:
         - apiVersion: cert-manager.io/v1
           kind: ClusterIssuer
@@ -68,70 +63,67 @@ spec:
                         name: cloudflare-dns-token
                         key: dns-token
 
-    - name: gateway-config
+    - name: create-gateway-config
       resources:
-        - apiVersion: v1
-          kind: Namespace
+        - apiVersion: gateway.envoyproxy.io/v1alpha1
+          kind: EnvoyProxy
           metadata:
-            name: gateway-system
-            labels:
-              istio.io/dataplane-mode: ambient
-              goldilocks.fairwinds.com/enabled: "true"
-            annotations:
-              fluxcd.controlplane.io/prune: disabled
-
-        - apiVersion: v1
-          kind: ConfigMap
-          metadata:
-            name: app-gateway-cm
-            namespace: gateway-system
-          data:
-            horizontalPodAutoscaler: |
-              spec:
-                minReplicas: 3
-                maxReplicas: 6
-                metrics:
-                  - type: Resource
-                    resource:
-                      name: memory
-                      target:
-                        type: Utilization
-                        averageUtilization: 70
-                      
-            deployment: |
-              spec:
-                template:
-                  metadata:
+            name: external-gateway
+            namespace: envoy-gateway-system
+          spec:
+            routingType: Service
+            provider:
+              type: Kubernetes
+              kubernetes:
+                envoyDeployment:
+                  pod:
                     annotations:
-                      proxy.istio.io/config: '{"gatewayTopology" : { "proxyProtocol": {} }}'
-                  spec:
-                    topologySpreadConstraints:
-                      - topologyKey: "topology.kubernetes.io/zone"
-                        maxSkew: 1
-                        whenUnsatisfiable: ScheduleAnyway
-                        labelSelector:
-                          matchLabels:
-                            gateway.networking.k8s.io/gateway-name: app-gateway
-                        matchLabelKeys: ["pod-template-hash"]
+                      linkerd.io/inject: "true"
+                  topologySpreadConstraints:
+                    - topologyKey: "topology.kubernetes.io/zone"
+                      maxSkew: 1
+                      whenUnsatisfiable: ScheduleAnyway
+                      labelSelector:
+                        matchLabels:
+                          gateway.networking.k8s.io/gateway-name: external-gateway
+                      matchLabelKeys: ["pod-template-hash"]
+                envoyHpa:
+                  minReplicas: 3
+                  maxReplicas: 6
+                  metrics:
+                    - type: Resource
+                      resource:
+                        name: memory
+                        target:
+                          type: Utilization
+                          averageUtilization: 70
 
-    - name: app-gateway
+    - name: create-external-gateway
       resources:
+        - apiVersion: gateway.networking.k8s.io/v1
+          kind: GatewayClass
+          metadata:
+            name: external-gateway
+          spec:
+            controllerName: gateway.envoyproxy.io/gatewayclass-controller
+            parametersRef:
+              group: gateway.envoyproxy.io/v1alpha1
+              kind: EnvoyProxy
+              name: external-gateway-config
+              namespace: envoy-gateway-system
+
         - apiVersion: gateway.networking.k8s.io/v1
           kind: Gateway
           metadata:
-            name: app-gateway
-            namespace: gateway-system
+            name: external-gateway
+            namespace: envoy-gateway-system
             annotations:
               cert-manager.io/cluster-issuer: letsencrypt-<< inputs.letsEncrypt.environment >>
           spec:
-            gatewayClassName: istio
+            gatewayClassName: external-gateway
             infrastructure:
-              parametersRef:
-                group: ""
-                kind: ConfigMap
-                name: app-gateway-cm
               annotations:
-                load-balancer.hetzner.cloud/name: "app-gateway"
+                load-balancer.hetzner.cloud/name: "external-gateway"
                 load-balancer.hetzner.cloud/location: "nbg1"
             listeners:
               - name: https
