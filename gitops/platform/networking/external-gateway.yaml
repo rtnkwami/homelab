@@ -137,3 +137,16 @@ spec:
                   mode: Terminate
                   certificateRefs:
                     - name: niovial-io-tls
+
+    - name: enable-proxy-protocol
+      resources:
+        - apiVersion: gateway.envoyproxy.io/v1alpha1
+          kind: ClientTrafficPolicy
+          metadata:
+            name: enable-proxy-protocol
+          spec:
+            targetRefs:
+              - group: gateway.networking.k8s.io
+                kind: Gateway
+                name: external-gateway
+            proxyProtocol: {}
