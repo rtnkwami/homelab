@@ -35,7 +35,7 @@ spec:
         #
         externalSecrets: 2.15.0
         #
-        linkerd: ""
+        linkerd: 2026.12.4
         #
         irsaWebhook: 2.7.0
       data:
