@@ -2,7 +2,7 @@
 apiVersion: fluxcd.controlplane.io/v1
 kind: ResourceSet
 metadata:
-  name: tailscale-gateway
+  name: internal-gateway
   namespace: flux-system
   annotations:
     fluxcd.controlplane.io/reconcileEvery: 3m
@@ -10,14 +10,14 @@ spec:
   dependsOn:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
-      name: cert-manager
-      namespace: cert-manager
+      name: envoy-gateway
+      namespace: envoy-gateway-system
       ready: true
 
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
-      name: istiod
-      namespace: istio-system
+      name: linkerd-control-plane
+      namespace: linkerd
       ready: true
 
     - apiVersion: helm.toolkit.fluxcd.io/v2
@@ -25,22 +25,52 @@ spec:
       name: tailscale-operator
       namespace: tailscale
       ready: true
-
-    - apiVersion: v1
-      kind: Namespace
-      name: gateway-system
-      ready: true
   inputsFrom:
     - apiVersion: fluxcd.controlplane.io/v1
       kind: ResourceSetInputProvider
       name: platform-config
   steps:
-    - name: proxy-class
+    - name: create-internal-gateway-config
       resources:
+        - apiVersion: gateway.envoyproxy.io/v1alpha1
+          kind: EnvoyProxy
+          metadata:
+            name: internal-gateway
+            namespace: envoy-gateway-system
+          spec:
+            routingType: Service
+            provider:
+              type: Kubernetes
+              kubernetes:
+                envoyService:
+                  loadBalancerClass: tailscale
+                envoyDeployment:
+                  pod:
+                    annotations:
+                      linkerd.io/inject: "true"
+                  topologySpreadConstraints:
+                    - topologyKey: "topology.kubernetes.io/zone"
+                      maxSkew: 1
+                      whenUnsatisfiable: ScheduleAnyway
+                      labelSelector:
+                        matchLabels:
+                          gateway.networking.k8s.io/gateway-name: internal-gateway
+                      matchLabelKeys: ["pod-template-hash"]
+                envoyHpa:
+                  minReplicas: 3
+                  maxReplicas: 6
+                  metrics:
+                    - type: Resource
+                      resource:
+                        name: memory
+                        target:
+                          type: Utilization
+                          averageUtilization: 70
+
         - apiVersion: tailscale.com/v1alpha1
           kind: ProxyClass
           metadata:
-            name: ts-gateway-ha
+            name: ts-proxy-ha
           spec:
             statefulSet:
               pod:
@@ -51,76 +81,45 @@ spec:
                     whenUnsatisfiable: DoNotSchedule
                     labelSelector:
                       matchLabels:
-                        tailscale.com/parent-resource: ts-gateway-proxies
+                        tailscale.com/parent-resource: internal-gateway-ts-proxies
                     matchLabelKeys: ["controller-revision-hash"]
 
-    - name: proxy-group
+    - name: create-internal-gateway
       resources:
         - apiVersion: tailscale.com/v1alpha1
           kind: ProxyGroup
           metadata:
-            name: ts-gateway-proxies
+            name: internal-gateway-ts-proxies
           spec:
             type: ingress
             replicas: 3
-            proxyClass: ts-gateway-ha
+            proxyClass: ts-proxy-ha
 
-    - name: gateway-config
-      resources:
-        - apiVersion: v1
-          kind: ConfigMap
+        - apiVersion: gateway.networking.k8s.io/v1
+          kind: GatewayClass
           metadata:
-            name: tailscale-gateway-cm
-            namespace: gateway-system
-          data:
-            service: |
-              spec:
-                loadBalancerClass: tailscale
+            name: internal-gateway
+          spec:
+            controllerName: gateway.envoyproxy.io/gatewayclass-controller
+            parametersRef:
+              group: gateway.envoyproxy.io/v1alpha1
+              kind: EnvoyProxy
+              name: internal-gateway
+              namespace: envoy-gateway-system
 
-            horizontalPodAutoscaler: |
-              spec:
-                minReplicas: 3
-                maxReplicas: 6
-                metrics:
-                  - type: Resource
-                    resource:
-                      name: memory
-                      target:
-                        type: Utilization
-                        averageUtilization: 70
-                      
-            deployment: |
-              spec:
-                template:
-                  spec:
-                    topologySpreadConstraints:
-                      - topologyKey: "topology.kubernetes.io/zone"
-                        maxSkew: 1
-                        whenUnsatisfiable: ScheduleAnyway
-                        labelSelector:
-                          matchLabels:
-                            gateway.networking.k8s.io/gateway-name: tailscale-gateway
-                        matchLabelKeys: ["pod-template-hash"]
-
-    - name: gateway
-      resources:
         - apiVersion: gateway.networking.k8s.io/v1
           kind: Gateway
           metadata:
             name: tailscale-gateway
-            namespace: gateway-system
+            namespace: envoy-gateway-system
             annotations:
               cert-manager.io/cluster-issuer: letsencrypt-<< inputs.letsEncrypt.environment >>
           spec:
-            gatewayClassName: istio
+            gatewayClassName: internal-gateway
             infrastructure:
-              parametersRef:
-                group: ""
-                kind: ConfigMap
-                name: tailscale-gateway-cm
               annotations:
                 tailscale.com/hostname: homelab-private-gateway
-                tailscale.com/proxy-group: ts-gateway-proxies
+                tailscale.com/proxy-group: internal-gateway-ts-proxies
             listeners:
               - name: https
                 hostname: "*.internal.niovial.io"
