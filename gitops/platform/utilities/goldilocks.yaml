@@ -127,8 +127,8 @@ spec:
                   annotations:
                     external-dns.kubernetes.io/cloudflare-proxied: "false"
                   parentRefs:
-                    - name: tailscale-gateway
-                      namespace: gateway-system
+                    - name: internal-gateway
+                      namespace: envoy-gateway-system
                   hostnames:
                     - goldilocks.internal.niovial.io
 

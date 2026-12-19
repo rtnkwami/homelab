@@ -72,8 +72,8 @@ spec:
                   external-dns.kubernetes.io/cloudflare-proxied: "false"
               spec:
                 parentRefs:
-                  - name: tailscale-gateway
-                    namespace: gateway-system
+                  - name: internal-gateway
+                    namespace: envoy-gateway-system
                 hostnames:
                   - grafana.internal.niovial.io
 
