@@ -33,11 +33,11 @@ spec:
         - apiVersion: source.toolkit.fluxcd.io/v1
           kind: OCIRepository
           metadata:
-            name: gateway-helm
+            name: gateway-crds-helm
             namespace: envoy-gateway-system
           spec:
             interval: 30m
-            url: oci://docker.io/envoyproxy/gateway-helm
+            url: oci://docker.io/envoyproxy/gateway-crds-helm
             layerSelector:
               mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
               operation: copy
@@ -52,7 +52,7 @@ spec:
           spec:
             chartRef:
               kind: OCIRepository
-              name: gateway-helm
+              name: gateway-crds-helm
             releaseName: envoy-gateway-crds
             interval: 3m
             driftDetection:
@@ -64,6 +64,20 @@ spec:
 
     - name: install-envoy-gateway
       resources:
+        - apiVersion: source.toolkit.fluxcd.io/v1
+          kind: OCIRepository
+          metadata:
+            name: gateway-helm
+            namespace: envoy-gateway-system
+          spec:
+            interval: 30m
+            url: oci://docker.io/envoyproxy/gateway-helm
+            layerSelector:
+              mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
+              operation: copy
+            ref:
+              tag: << inputs.versions.networking.envoyGateway >>
+
         - apiVersion: helm.toolkit.fluxcd.io/v2
           kind: HelmRelease
           metadata:
