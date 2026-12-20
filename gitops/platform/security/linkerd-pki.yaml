@@ -86,7 +86,7 @@ spec:
               - secret:
                   name: linkerd-trust-anchor
                   key: tls.crt
-            targets:
+            target:
               configMap:
                 key: ca-bundle.crt
               namespaceSelector:
