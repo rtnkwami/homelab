@@ -33,7 +33,7 @@ spec:
         - apiVersion: source.toolkit.fluxcd.io/v1
           kind: GitRepository
           metadata:
-            name: gateway-helm
+            name: gateway-crds-helm
             namespace: envoy-gateway-system
           spec:
             interval: 1m
@@ -54,7 +54,7 @@ spec:
           spec:
             sourceRef:
               kind: GitRepository
-              name: gateway-helm
+              name: gateway-crds-helm
             interval: 3m
             prune: true
             wait: true
