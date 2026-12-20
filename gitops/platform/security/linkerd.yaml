@@ -42,7 +42,7 @@ spec:
                   kind: HelmRepository
                   name: linkerd-edge
                 chart: linkerd-crds
-                version: << inputs.versions.networking.linkerd >>
+                version: << inputs.versions.security.linkerd >>
                 interval: 15m
             releaseName: linkerd-crds
             interval: 3m
@@ -74,7 +74,7 @@ spec:
                   name: linkerd-edge
                   namespace: linkerd
                 chart: linkerd-cni
-                version: << inputs.versions.networking.linkerd >>
+                version: << inputs.versions.security.linkerd >>
                 interval: 15m
             releaseName: linkerd-cni
             interval: 3m
@@ -95,7 +95,7 @@ spec:
                   kind: HelmRepository
                   name: linkerd-edge
                 chart: linkerd-control-plane
-                version: << inputs.versions.networking.linkerd >>
+                version: << inputs.versions.security.linkerd >>
                 interval: 15m
                 valuesFiles:
                   - values.yaml
