@@ -73,7 +73,7 @@ spec:
                   kind: HelmRepository
                   name: linkerd-edge
                   namespace: linkerd
-                chart: linkerd-cni
+                chart: linkerd2-cni
                 version: << inputs.versions.security.linkerd >>
                 interval: 15m
             releaseName: linkerd-cni
