@@ -45,7 +45,7 @@ spec:
             refreshPolicy: Periodic
             refreshInterval: 24h
             data:
-              - secretKey: tls.crt
+              - secretKey: ca.crt
                 remoteRef:
                   key: homelab/linkerd-pki
                   property: ca.crt
@@ -85,7 +85,7 @@ spec:
             sources:
               - secret:
                   name: linkerd-trust-anchor
-                  key: tls.crt
+                  key: ca.crt
             target:
               configMap:
                 key: ca-bundle.crt
