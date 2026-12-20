@@ -42,7 +42,7 @@ spec:
               mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
               operation: copy
             ref:
-              digest: sha256:<< inputs.versions.networking.envoyGateway >>
+              tag: << inputs.versions.networking.envoyGateway >>
 
         - apiVersion: helm.toolkit.fluxcd.io/v2
           kind: HelmRelease

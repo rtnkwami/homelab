@@ -22,7 +22,7 @@ spec:
         #
         gatewayApiCrds: v1.7.0
         #
-        envoyGateway: e2c83b25ec870dfaec99f116ef971ddc08c8b075 # v1.10.1
+        envoyGateway: v1.10.1
         #
         istio: 1.32.1
         #
