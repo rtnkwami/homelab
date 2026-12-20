@@ -31,36 +31,35 @@ spec:
               fluxcd.controlplane.io/prune: disabled
 
         - apiVersion: source.toolkit.fluxcd.io/v1
-          kind: OCIRepository
+          kind: GitRepository
           metadata:
-            name: gateway-crds-helm
+            name: gateway-helm
             namespace: envoy-gateway-system
           spec:
-            interval: 30m
-            url: oci://docker.io/envoyproxy/gateway-crds-helm
-            layerSelector:
-              mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
-              operation: copy
+            interval: 1m
+            url: https://github.com/envoyproxy/gateway.git
             ref:
               tag: << inputs.versions.networking.envoyGateway >>
+            ignore: |
+              # exclude
+              /*
+              # include
+              !charts/gateway-helm/charts/crds/crds/generated
 
-        - apiVersion: helm.toolkit.fluxcd.io/v2
-          kind: HelmRelease
+        - apiVersion: kustomize.toolkit.fluxcd.io/v1
+          kind: Kustomization
           metadata:
             name: envoy-gateway-crds
             namespace: envoy-gateway-system
           spec:
-            chartRef:
-              kind: OCIRepository
-              name: gateway-crds-helm
-            releaseName: envoy-gateway-crds
+            sourceRef:
+              kind: GitRepository
+              name: gateway-helm
             interval: 3m
-            driftDetection:
-              mode: enabled
-            values:
-              crds:
-                envoyGateway:
-                  enabled: true
+            prune: true
+            wait: true
+            timeout: 5m
+            retryInterval: 2m
 
     - name: install-envoy-gateway
       resources:
