@@ -6,8 +6,11 @@ locals {
 data "talos_image_factory_extensions_versions" "this" {
   talos_version = var.versions.talos
 
+  # NOTE: The reaosn the util-linux-tools extension was added was because without it,
+  # linkerd-cni will be unable to start. -> https://github.com/siderolabs/extensions/pull/390
+  # See also the linked issues within that PR -> https://github.com/linkerd/linkerd2/issues/7945
   filters = {
-    names = ["tailscale"]
+    names = ["tailscale", "util-linux-tools"]
   }
 }
 
@@ -47,8 +50,22 @@ resource "imager_image" "this" {
   }
 }
 
+data "talos_image_factory_extensions_versions" "raw_talos" {
+  talos_version = var.versions.talos
+
+  filters = {
+    names = ["util-linux-tools"]
+  }
+}
+
 resource "talos_image_factory_schematic" "raw_talos" {
-  schematic = yamlencode({})
+  schematic = yamlencode({
+    customization = {
+      systemExtensions = {
+        officialExtensions = data.talos_image_factory_extensions_versions.raw_talos.extensions_info.*.name
+      }
+    }
+  })
 }
 
 data "talos_image_factory_urls" "raw_talos" {
