@@ -144,6 +144,7 @@ spec:
           kind: ClientTrafficPolicy
           metadata:
             name: enable-proxy-protocol
+            namespace: envoy-gateway-system
           spec:
             targetRefs:
               - group: gateway.networking.k8s.io
