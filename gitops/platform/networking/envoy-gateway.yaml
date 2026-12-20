@@ -80,3 +80,20 @@ spec:
             values:
               crds:
                 enabled: false
+              deployment:
+                replicas: 3
+                pod:
+                  nodeSelector:
+                    node-role.kubernetes.io/control-plane: ""
+                  tolerations:
+                    - key: node-role.kubernetes.io/control-plane
+                      operator: Exists
+                  topologySpreadConstraints:
+                    - topologyKey: "topology.kubernetes.io/zone"
+                      maxSkew: 1
+                      minDomains: 3
+                      whenUnsatisfiable: DoNotSchedule
+                      labelSelector:
+                        matchLabels:
+                          app.kubernetes.io/name: gateway-helm
+                      matchLabelKeys: ["pod-template-hash"]
