@@ -44,9 +44,6 @@ spec:
               kind: ClusterSecretStore
             refreshPolicy: Periodic
             refreshInterval: 24h
-            target:
-              template:
-                type: kubernetes.io/tls
             data:
               - secretKey: tls.crt
                 remoteRef:
