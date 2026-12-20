@@ -57,6 +57,8 @@ spec:
             interval: 3m
             driftDetection:
               mode: enabled
+            install:
+              serverSideApply: true
             values:
               crds:
                 gatewayAPI:
