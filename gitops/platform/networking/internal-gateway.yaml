@@ -48,14 +48,14 @@ spec:
                   pod:
                     annotations:
                       linkerd.io/inject: enabled
-                  topologySpreadConstraints:
-                    - topologyKey: "topology.kubernetes.io/zone"
-                      maxSkew: 1
-                      whenUnsatisfiable: ScheduleAnyway
-                      labelSelector:
-                        matchLabels:
-                          gateway.networking.k8s.io/gateway-name: internal-gateway
-                      matchLabelKeys: ["pod-template-hash"]
+                    topologySpreadConstraints:
+                      - topologyKey: "topology.kubernetes.io/zone"
+                        maxSkew: 1
+                        whenUnsatisfiable: ScheduleAnyway
+                        labelSelector:
+                          matchLabels:
+                            gateway.networking.k8s.io/gateway-name: internal-gateway
+                        matchLabelKeys: ["pod-template-hash"]
                 envoyHpa:
                   minReplicas: 3
                   maxReplicas: 6
