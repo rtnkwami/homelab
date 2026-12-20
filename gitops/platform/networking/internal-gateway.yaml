@@ -47,7 +47,7 @@ spec:
                 envoyDeployment:
                   pod:
                     annotations:
-                      linkerd.io/inject: "true"
+                      linkerd.io/inject: enabled
                   topologySpreadConstraints:
                     - topologyKey: "topology.kubernetes.io/zone"
                       maxSkew: 1
@@ -74,6 +74,8 @@ spec:
           spec:
             statefulSet:
               pod:
+                annotations:
+                  linkerd.io/inject: enabled
                 topologySpreadConstraints:
                   - topologyKey: "topology.kubernetes.io/zone"
                     maxSkew: 1
