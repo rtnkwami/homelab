@@ -57,12 +57,10 @@ spec:
             interval: 3m
             driftDetection:
               mode: enabled
-            install:
-              serverSideApply: true
             values:
               crds:
-                gatewayAPI:
-                  enabled: false
+                envoyGateway:
+                  enabled: true
 
     - name: install-envoy-gateway
       resources:
