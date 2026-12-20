@@ -107,7 +107,7 @@ spec:
           spec:
             controllerName: gateway.envoyproxy.io/gatewayclass-controller
             parametersRef:
-              group: gateway.envoyproxy.io/v1alpha1
+              group: gateway.envoyproxy.io
               kind: EnvoyProxy
               name: external-gateway
               namespace: envoy-gateway-system
