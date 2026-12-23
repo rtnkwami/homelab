@@ -14,6 +14,7 @@ locals {
       name       = "tailscale"
       environment = [
         "TS_AUTHKEY=${var.tailscale_authkey}",
+        "TS_HOSTNAME=controlplane",
         "TS_ROUTES=${local.network.cluster}",
       ]
     },
@@ -53,10 +54,6 @@ locals {
       kind       = "KubeNodeConfig"
       nodeIP = {
         validSubnets = [local.network.cluster]
-      }
-      annotations = {
-        "tuppr.home-operations.com/factory-url" = "factory.talos.dev/hcloud-installer"
-        "tuppr.home-operations.com/schematic"   = talos_image_factory_schematic.tailscale.id
       }
     },
     {
@@ -100,7 +97,12 @@ locals {
     },
     {
       machine = {
-        certSANs = [hcloud_load_balancer_network.this.ip]
+        certSANs = [
+          hcloud_load_balancer_network.this.ip,
+          local.tailnet.controlplane_0,
+          local.tailnet.controlplane_1,
+          local.tailnet.controlplane_2
+        ]
       }
       cluster = {
         externalCloudProvider = {
@@ -160,10 +162,6 @@ locals {
         apiVersion = "v1alpha1"
         kind       = "KubeNodeConfig"
         labels     = pool.labels
-        annotations = {
-          "tuppr.home-operations.com/factory-url" = "factory.talos.dev/hcloud-installer"
-          "tuppr.home-operations.com/schematic"   = talos_image_factory_schematic.util_linux_tools.id
-        }
       }
     ]
   }

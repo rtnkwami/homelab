@@ -1,10 +1,25 @@
+locals {
+  tailnet = {
+    controlplane_0 = "controlplane.taildbf360.ts.net"
+    controlplane_1 = "controlplane-1.taildbf360.ts.net"
+    controlplane_2 = "controlplane-2.taildbf360.ts.net"
+  }
+}
+
+
 resource "talos_machine_secrets" "this" {}
+
+ephemeral "talos_cluster_kubeconfig" "this" {
+  cluster_name    = var.cluster_name
+  machine_secrets = talos_machine_secrets.this.machine_secrets
+  endpoint        = "https://${hcloud_load_balancer_network.this.ip}:6443"
+}
 
 resource "talos_machine" "controlplane_0" {
   depends_on = [hcloud_server_network.controlplane_2]
 
   node     = hcloud_server_network.controlplane_0.ip
-  endpoint = hcloud_load_balancer_network.this.ip
+  endpoint = local.tailnet.controlplane_1
 
   client_configuration  = talos_machine_secrets.this.client_configuration
   machine_configuration = data.talos_machine_configuration.bootstrap.machine_configuration
@@ -13,48 +28,39 @@ resource "talos_machine" "controlplane_0" {
   # OS of the nodes, however, since I will be using immutable clusters, this field
   # is no longer needed.
   image                           = data.talos_image_factory_urls.tailscale.urls.installer
-  drain_on_upgrade                = false
+  drain_on_upgrade                = true
+  kubeconfig_wo                   = ephemeral.talos_cluster_kubeconfig.this.kubeconfig_raw
   ignore_kubernetes_upgrade_drift = true
-
-  lifecycle {
-    ignore_changes = [image]
-  }
 }
 
 resource "talos_machine" "controlplane_1" {
   depends_on = [talos_machine.controlplane_0]
 
   node     = hcloud_server_network.controlplane_1.ip
-  endpoint = hcloud_load_balancer_network.this.ip
+  endpoint = local.tailnet.controlplane_2
 
   client_configuration  = talos_machine_secrets.this.client_configuration
   machine_configuration = data.talos_machine_configuration.bootstrap.machine_configuration
 
   image                           = data.talos_image_factory_urls.tailscale.urls.installer
-  drain_on_upgrade                = false
+  drain_on_upgrade                = true
+  kubeconfig_wo                   = ephemeral.talos_cluster_kubeconfig.this.kubeconfig_raw
   ignore_kubernetes_upgrade_drift = true
-
-  lifecycle {
-    ignore_changes = [image]
-  }
 }
 
 resource "talos_machine" "controlplane_2" {
   depends_on = [talos_machine.controlplane_1]
 
   node     = hcloud_server_network.controlplane_2.ip
-  endpoint = hcloud_load_balancer_network.this.ip
+  endpoint = local.tailnet.controlplane_0
 
   client_configuration  = talos_machine_secrets.this.client_configuration
   machine_configuration = data.talos_machine_configuration.bootstrap.machine_configuration
 
   image                           = data.talos_image_factory_urls.tailscale.urls.installer
-  drain_on_upgrade                = false
+  drain_on_upgrade                = true
+  kubeconfig_wo                   = ephemeral.talos_cluster_kubeconfig.this.kubeconfig_raw
   ignore_kubernetes_upgrade_drift = true
-
-  lifecycle {
-    ignore_changes = [image]
-  }
 }
 
 resource "talos_cluster" "this" {

@@ -1,12 +1,11 @@
 cluster_name = "homelab"
 
-controlplane_server_type = "cx33"
+controlplane_server_type = "cpx32"
 
 versions = {
-  talos              = "v1.14.7"
+  talos              = "v1.14.8"
   k8s                = "v1.36.7"
   hcloud_ccm         = "1.36.0"
-  tuppr              = "0.5.16"
   talos_ccm          = "0.5.8"
   hcloud_csi         = "2.23.0"
   cilium             = "1.20.1"
