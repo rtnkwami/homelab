@@ -12,7 +12,7 @@ resource "talos_machine" "controlplane_0" {
   # NOTE: Orginally, I used image here so that talos_machine would manage the
   # OS of the nodes, however, since I will be using immutable clusters, this field
   # is no longer needed.
-  image                           = data.talos_image_factory_urls.this.urls.installer
+  image                           = data.talos_image_factory_urls.tailscale.urls.installer
   drain_on_upgrade                = false
   ignore_kubernetes_upgrade_drift = true
 
@@ -30,7 +30,7 @@ resource "talos_machine" "controlplane_1" {
   client_configuration  = talos_machine_secrets.this.client_configuration
   machine_configuration = data.talos_machine_configuration.bootstrap.machine_configuration
 
-  image                           = data.talos_image_factory_urls.this.urls.installer
+  image                           = data.talos_image_factory_urls.tailscale.urls.installer
   drain_on_upgrade                = false
   ignore_kubernetes_upgrade_drift = true
 
@@ -48,7 +48,7 @@ resource "talos_machine" "controlplane_2" {
   client_configuration  = talos_machine_secrets.this.client_configuration
   machine_configuration = data.talos_machine_configuration.bootstrap.machine_configuration
 
-  image                           = data.talos_image_factory_urls.this.urls.installer
+  image                           = data.talos_image_factory_urls.tailscale.urls.installer
   drain_on_upgrade                = false
   ignore_kubernetes_upgrade_drift = true
 

@@ -56,7 +56,7 @@ locals {
       }
       annotations = {
         "tuppr.home-operations.com/factory-url" = "factory.talos.dev/hcloud-installer"
-        "tuppr.home-operations.com/schematic"   = talos_image_factory_schematic.this.id
+        "tuppr.home-operations.com/schematic"   = talos_image_factory_schematic.tailscale.id
       }
     },
     {
@@ -162,7 +162,7 @@ locals {
         labels     = pool.labels
         annotations = {
           "tuppr.home-operations.com/factory-url" = "factory.talos.dev/hcloud-installer"
-          "tuppr.home-operations.com/schematic"   = talos_image_factory_schematic.this.id
+          "tuppr.home-operations.com/schematic"   = talos_image_factory_schematic.util_linux_tools.id
         }
       }
     ]

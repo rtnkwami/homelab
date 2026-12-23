@@ -1,9 +1,9 @@
 locals {
-  os_snapshot_label = "talos-${var.versions.talos}-tailscale-x86"
-  raw_talos_label   = "talos-${var.versions.talos}-x86"
+  tailscale_snapshot_name  = "talos-${var.versions.talos}-tailscale-x86"
+  util_linux_snapshot_name = "talos-${var.versions.talos}-x86"
 }
 
-data "talos_image_factory_extensions_versions" "this" {
+data "talos_image_factory_extensions_versions" "tailscale" {
   talos_version = var.versions.talos
 
   # NOTE: The reaosn the util-linux-tools extension was added was because without it,
@@ -14,31 +14,34 @@ data "talos_image_factory_extensions_versions" "this" {
   }
 }
 
-resource "talos_image_factory_schematic" "this" {
+resource "talos_image_factory_schematic" "tailscale" {
   schematic = yamlencode({
     customization = {
       systemExtensions = {
-        officialExtensions = data.talos_image_factory_extensions_versions.this.extensions_info.*.name
+        officialExtensions = data.talos_image_factory_extensions_versions.tailscale.extensions_info.*.name
       }
     }
   })
 }
 
-data "talos_image_factory_urls" "this" {
+data "talos_image_factory_urls" "tailscale" {
   talos_version = var.versions.talos
-  schematic_id  = talos_image_factory_schematic.this.id
+  schematic_id  = talos_image_factory_schematic.tailscale.id
   platform      = "hcloud"
 }
 
-resource "imager_image" "this" {
-  image_url    = data.talos_image_factory_urls.this.urls.disk_image
+resource "imager_image" "tailscale" {
+  image_url    = data.talos_image_factory_urls.tailscale.urls.disk_image
   architecture = "x86"
   server_type  = "cpx22"
   location     = "hel1"
-  description  = local.os_snapshot_label
+  description  = local.tailscale_snapshot_name
 
   labels = {
-    os = local.os_snapshot_label
+    name      = local.tailscale_snapshot_name
+    os        = "talos"
+    version   = var.versions.talos
+    extension = "tailscale"
   }
 
   timeouts {
@@ -50,7 +53,7 @@ resource "imager_image" "this" {
   }
 }
 
-data "talos_image_factory_extensions_versions" "raw_talos" {
+data "talos_image_factory_extensions_versions" "util_linux_tools" {
   talos_version = var.versions.talos
 
   filters = {
@@ -58,32 +61,37 @@ data "talos_image_factory_extensions_versions" "raw_talos" {
   }
 }
 
-resource "talos_image_factory_schematic" "raw_talos" {
+resource "talos_image_factory_schematic" "util_linux_tools" {
   schematic = yamlencode({
     customization = {
       systemExtensions = {
-        officialExtensions = data.talos_image_factory_extensions_versions.raw_talos.extensions_info.*.name
+        officialExtensions = data.talos_image_factory_extensions_versions.util_linux_tools.extensions_info.*.name
       }
     }
   })
 }
 
-data "talos_image_factory_urls" "raw_talos" {
+data "talos_image_factory_urls" "util_linux_tools" {
   talos_version = var.versions.talos
-  schematic_id  = talos_image_factory_schematic.raw_talos.id
+  schematic_id  = talos_image_factory_schematic.util_linux_tools.id
   platform      = "hcloud"
 }
 
-resource "imager_image" "raw_talos" {
-  image_url    = data.talos_image_factory_urls.raw_talos.urls.disk_image
+resource "imager_image" "util_linux_tools" {
+  image_url    = data.talos_image_factory_urls.util_linux_tools.urls.disk_image
   architecture = "x86"
   location     = "hel1"
   server_type  = "cpx22"
-  description  = local.raw_talos_label
+  description  = local.util_linux_snapshot_name
+
 
   labels = {
-    os = local.raw_talos_label
+    name      = local.util_linux_snapshot_name
+    os        = "talos"
+    version   = var.versions.talos
+    extension = "util-linux-tools"
   }
+
 
   timeouts {
     create = "10m"

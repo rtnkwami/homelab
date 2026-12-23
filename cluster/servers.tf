@@ -20,7 +20,7 @@ resource "hcloud_server" "controlplane_0" {
   name         = "controlplane-0"
   server_type  = var.controlplane_server_type
   location     = "nbg1"
-  image        = imager_image.this.image_id
+  image        = imager_image.tailscale.image_id
   user_data    = data.talos_machine_configuration.bootstrap.machine_configuration
   ssh_keys     = [hcloud_ssh_key.this.id]
   firewall_ids = [hcloud_firewall.cluster.id]
@@ -55,7 +55,7 @@ resource "hcloud_server" "controlplane_1" {
   name         = "controlplane-1"
   server_type  = var.controlplane_server_type
   location     = "fsn1"
-  image        = imager_image.this.image_id
+  image        = imager_image.tailscale.image_id
   user_data    = data.talos_machine_configuration.bootstrap.machine_configuration
   ssh_keys     = [hcloud_ssh_key.this.id]
   firewall_ids = [hcloud_firewall.cluster.id]
@@ -90,7 +90,7 @@ resource "hcloud_server" "controlplane_2" {
   name         = "controlplane-2"
   server_type  = var.controlplane_server_type
   location     = "hel1"
-  image        = imager_image.this.image_id
+  image        = imager_image.tailscale.image_id
   user_data    = data.talos_machine_configuration.bootstrap.machine_configuration
   ssh_keys     = [hcloud_ssh_key.this.id]
   firewall_ids = [hcloud_firewall.cluster.id]
