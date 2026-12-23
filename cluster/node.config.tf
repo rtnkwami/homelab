@@ -128,43 +128,53 @@ data "talos_machine_configuration" "bootstrap" {
 }
 
 locals {
-  worker_configuration = [
-    {
-      apiVersion = "v1alpha1"
-      kind       = "CRICustomizationConfig"
-      name       = "prevent-image-layer-discarding"
-      content    = <<-EOF
+  worker_configuration = {
+    for pool in local._autoscaler_nodepools : pool.name => [
+      {
+        apiVersion = "v1alpha1"
+        kind       = "CRICustomizationConfig"
+        name       = "prevent-image-layer-discarding"
+        content    = <<-EOF
           [plugins."io.containerd.cri.v1.images"]
           discard_unpacked_layers = false
         EOF
-    },
-    {
-      apiVersion = "v1alpha1"
-      kind       = "KubeletConfig"
-      config = {
-        # NOTE: this setting replaces --rotate-server-certificates
-        # It requires RotateKubeletServerCertificate to be set to true (which is its default)
-        # REF: https://github.com/kubernetes/enhancements/pull/4411#:~:text=When%20the%20feature%20gate%20%60RotateKubeletServerCertificate%60%20is%20true%2C%20then%20%60ServerTLSBootstrap%60%20is%20also%20required%20to%20be%20true%2E,-To
-        serverTLSBootstrap = true
+      },
+      {
+        apiVersion = "v1alpha1"
+        kind       = "KubeletConfig"
+        config = {
+          # NOTE: this setting replaces --rotate-server-certificates
+          # It requires RotateKubeletServerCertificate to be set to true (which is its default)
+          # REF: https://github.com/kubernetes/enhancements/pull/4411#:~:text=When%20the%20feature%20gate%20%60RotateKubeletServerCertificate%60%20is%20true%2C%20then%20%60ServerTLSBootstrap%60%20is%20also%20required%20to%20be%20true%2E,-To
+          serverTLSBootstrap = true
+          registerWithTaints = pool.taints
+        }
+        # NOTE:
+        # if this isn't set on worker nodes, kubelet on worker nodes will
+        # try to reach kube-dns on the hardcoded original config which would
+        # cause them to timeout with an old ip.
+        clusterDNS = [cidrhost(local.network.k8s.services, 10)]
+        extraArgs = {
+          cloud-provider = "external"
+        }
+      },
+      {
+        apiVersion = "v1alpha1"
+        kind       = "KubeNodeConfig"
+        labels     = pool.labels
       }
-      # NOTE:
-      # if this isn't set on worker nodes, kubelet on worker nodes will
-      # try to reach kube-dns on the hardcoded original config which would
-      # cause them to timeout with an old ip.
-      clusterDNS = [cidrhost(local.network.k8s.services, 10)]
-      extraArgs = {
-        cloud-provider = "external"
-      }
-    },
-  ]
+    ]
+  }
 }
 
 data "talos_machine_configuration" "worker" {
+  for_each = { for pool in local._autoscaler_nodepools : pool.name => pool }
+
   cluster_name       = var.cluster_name
   machine_type       = "worker"
   machine_secrets    = talos_machine_secrets.this.machine_secrets
   cluster_endpoint   = "https://${hcloud_load_balancer_network.this.ip}:6443"
   talos_version      = var.versions.talos
   kubernetes_version = var.versions.k8s
-  config_patches     = [for config in local.worker_configuration : yamlencode(config)]
+  config_patches     = [for config in local.worker_configuration[each.key] : yamlencode(config)]
 }

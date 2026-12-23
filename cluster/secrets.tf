@@ -35,54 +35,52 @@ resource "kubectl_manifest" "hcloud_secret" {
       name      = "hcloud"
       namespace = "kube-system"
     }
-    data = {
-      network = base64encode(hcloud_network.this.id)
-      token   = base64encode(var.hcloud_token)
-    }
-  })
-}
-
-resource "kubectl_manifest" "karpenter_config" {
-  depends_on = [
-    hcloud_load_balancer_service.this,
-    hcloud_load_balancer_target.this
-  ]
-
-  sensitive_fields = ["stringData"]
-
-  yaml_body = yamlencode({
-    apiVersion = "v1"
-    kind       = "Secret"
-    metadata = {
-      name      = "karpenter-config"
-      namespace = "flux-system"
-    }
     stringData = {
-      network_id          = hcloud_network.this.id
-      talos_snapshot_name = local.util_linux_snapshot_name
-      firewall_id         = hcloud_firewall.cluster.id
-      ssh_key_id          = hcloud_ssh_key.this.id
+      network = hcloud_network.this.id
+      token   = var.hcloud_token
     }
   })
 }
 
-resource "kubectl_manifest" "talos_worker_machineconfig" {
+resource "kubectl_manifest" "cluster_autoscaler_config" {
   depends_on = [
     hcloud_load_balancer_service.this,
     hcloud_load_balancer_target.this
   ]
 
-  sensitive_fields = ["stringData"]
+  server_side_apply = true
 
   yaml_body = yamlencode({
     apiVersion = "v1"
     kind       = "Secret"
     metadata = {
-      name      = "talos-worker-machineconfig"
+      name      = "ca-node-config"
       namespace = "kube-system"
     }
     stringData = {
-      "worker.yaml" = data.talos_machine_configuration.worker.machine_configuration
+      node-groups = jsonencode({
+        imagesForArch = {
+          amd64 = tostring(imager_image.util_linux_tools.image_id)
+        }
+        nodeConfigs = {
+          for pool in local._autoscaler_nodepools : pool.name => {
+            firewalls = [hcloud_firewall.cluster.id]
+            cloudInit = data.talos_machine_configuration.worker[pool.name].machine_configuration
+            labels = merge(
+              # NOTE: Although this label is added by default via the k8s control plane, cluster autoscaler
+              # sees only the current labels of a node template and not the potential labels. As such,
+              # this is needed to prevent issues where workloads with this default node selector
+              # fail to schedule.
+              {
+                "kubernetes.io/os"            = "linux",
+                "topology.kubernetes.io/zone" = local._autoscaler_zones[pool.location]
+              },
+              pool.labels
+            )
+            taints = pool.taints
+          }
+        }
+      })
     }
   })
 }

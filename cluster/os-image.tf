@@ -33,7 +33,7 @@ data "talos_image_factory_urls" "tailscale" {
 resource "imager_image" "tailscale" {
   image_url    = data.talos_image_factory_urls.tailscale.urls.disk_image
   architecture = "x86"
-  server_type  = "cpx22"
+  server_type  = "cpx02"
   location     = "hel1"
   description  = local.tailscale_snapshot_name
 
@@ -81,7 +81,7 @@ resource "imager_image" "util_linux_tools" {
   image_url    = data.talos_image_factory_urls.util_linux_tools.urls.disk_image
   architecture = "x86"
   location     = "hel1"
-  server_type  = "cpx22"
+  server_type  = "cpx02"
   description  = local.util_linux_snapshot_name
 
 

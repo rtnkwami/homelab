@@ -18,8 +18,6 @@ spec:
         fluxCD: 2.10.1
         #
         tofuController: 0.17.0
-      autoscaling:
-        karpenterHetzner: 3.2.0
       networking:
         #
         gatewayApiCrds: v1.7.0
