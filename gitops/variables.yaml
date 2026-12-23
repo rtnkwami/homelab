@@ -6,7 +6,7 @@ metadata:
   namespace: flux-system
   annotations:
     fluxcd.controlplane.io/reconcileEvery: 3m
-    fluxcd.controlplane.io/prune: disabled
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   type: Static
   defaultValues:
