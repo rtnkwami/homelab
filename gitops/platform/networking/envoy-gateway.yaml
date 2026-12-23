@@ -30,6 +30,8 @@ spec:
             annotations:
               fluxcd.controlplane.io/prune: disabled
 
+        # NOTE: we use kustomize to apply the envoy gateway crds because they can't
+        # fit inside a helm release k8s secret -> https://github.com/envoyproxy/gateway/issues/6105
         - apiVersion: source.toolkit.fluxcd.io/v1
           kind: GitRepository
           metadata:

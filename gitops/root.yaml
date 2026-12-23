@@ -117,3 +117,7 @@ spec:
             interval: 3m
             path: gitops
             prune: true
+            postBuild:
+              substituteFrom:
+                - kind: Secret
+                  name: karpenter-config

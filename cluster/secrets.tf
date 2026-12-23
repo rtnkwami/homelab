@@ -39,3 +39,44 @@ resource "kubectl_manifest" "hcloud_secret" {
     }
   })
 }
+
+resource "kubectl_manifest" "karpenter_config" {
+  depends_on = [
+    hcloud_load_balancer_service.this,
+    hcloud_load_balancer_target.this
+  ]
+
+  yaml_body = yamlencode({
+    apiVersion = "v1"
+    kind       = "Secret"
+    metadata = {
+      name      = "karpenter-config"
+      namespace = "flux-system"
+    }
+    stringData = {
+      network_id          = hcloud_network.this.id
+      talos_snapshot_name = local.util_linux_snapshot_name
+      firewall_id         = hcloud_firewall.cluster.id
+      ssh_key_id          = hcloud_ssh_key.this.id
+    }
+  })
+}
+
+resource "kubectl_manifest" "talos_worker_machineconfig" {
+  depends_on = [
+    hcloud_load_balancer_service.this,
+    hcloud_load_balancer_target.this
+  ]
+
+  yaml_body = yamlencode({
+    apiVersion = "v1"
+    kind       = "Secret"
+    metadata = {
+      name      = "karpenter-config"
+      namespace = "flux-system"
+    }
+    stringData = {
+      "worker.yaml" = data.talos_machine_configuration.worker.machine_configuration
+    }
+  })
+}
