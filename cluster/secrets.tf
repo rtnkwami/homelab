@@ -46,6 +46,8 @@ resource "kubectl_manifest" "karpenter_config" {
     hcloud_load_balancer_target.this
   ]
 
+  sensitive_fields = ["stringData"]
+
   yaml_body = yamlencode({
     apiVersion = "v1"
     kind       = "Secret"
@@ -67,6 +69,8 @@ resource "kubectl_manifest" "talos_worker_machineconfig" {
     hcloud_load_balancer_service.this,
     hcloud_load_balancer_target.this
   ]
+
+  sensitive_fields = ["stringData"]
 
   yaml_body = yamlencode({
     apiVersion = "v1"
