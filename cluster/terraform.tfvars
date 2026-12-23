@@ -1,7 +1,5 @@
 cluster_name = "homelab"
 
-network_cidr = "10.128.0.0/16"
-
 controlplane_server_type = "cx33"
 
 versions = {

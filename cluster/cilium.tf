@@ -49,7 +49,7 @@ resource "helm_release" "cilium" {
         requireIPv4PodCIDR = true
       }
       routingMode           = "native"
-      ipv4NativeRoutingCIDR = local.network_cidrs.k8s_pods
+      ipv4NativeRoutingCIDR = local.network.k8s.pods
       cni = {
         exclusive = false
       }

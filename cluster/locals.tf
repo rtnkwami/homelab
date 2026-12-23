@@ -4,23 +4,7 @@ locals {
   hcloud_zones    = ["nbg1", "fsn1", "hel1"]
   oidc_issuer_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/${var.oidc.issuer}"
 
-  # NOTE: This divides the Hetzner network into two parts, the first part is reserved for
-  # Hetzner infrastructure and other infra unrelated to the k8s cluster
-  network_cidrs = {
-    # First half of hcloud network
-    infra = cidrsubnet(var.network_cidr, 12, 0)
-    # Second half of hcloud network used for k8s cluster
-    controlplane = cidrsubnet(var.network_cidr, 8, 128)
-    app          = cidrsubnet(var.network_cidr, 8, 129)
-    db           = cidrsubnet(var.network_cidr, 8, 130)
-    k8s_services = cidrsubnet(var.network_cidr, 8, 131)
-    # NOTE: Use the last /18 block for pod CIDRs. This allows for ~16k pods in the cluster
-    # This caps node growth to about 256 nodes, which is more than enough
-    k8s_pods = cidrsubnet(var.network_cidr, 2, 3)
-  }
-
-  # NOTE: Autoscaling configuration
-  _nodepool_server_types = ["cx23", "cpx22", "cx33", "cpx32", "cx43"]
+  _nodepool_server_types = ["cx23", "cx33", "cx43"]
 
   _autoscaler_nodepools = flatten([
     for pool, config in local._nodepools : [
@@ -29,7 +13,6 @@ locals {
           name          = "${pool}-${type}-${zone}"
           instance_type = type
           location      = zone
-          subnet        = config.subnet
           labels        = config.labels
           taints        = config.taints
           min           = config.min
@@ -41,9 +24,8 @@ locals {
 
   _nodepools = {
     general = {
-      min    = 0
-      max    = 20
-      subnet = local.network_cidrs.app
+      min = 0
+      max = 20
       labels = {
         "node.niovial.io/pool" = "general"
       }
@@ -51,9 +33,8 @@ locals {
     }
 
     database = {
-      min    = 0
-      max    = 20
-      subnet = local.network_cidrs.db
+      min = 0
+      max = 20
       labels = {
         "node.niovial.io/pool" = "database"
       }

@@ -7,18 +7,6 @@ data "aws_secretsmanager_secret_version" "talos_oidc_pki" {
 }
 
 locals {
-  # talos_inline_manifests = [
-  #   local.hcloud_secret_manifest,
-  #   local.talos_ccm_manifest,
-  #   local.hcloud_ccm_manifest,
-  #   local.hcloud_csi_manifest,
-  #   local.cilium_manifest,
-  #   local.kube_metrics_server_manifest,
-  #   local.cluster_autoscaler_manifest,
-  #   local.asg_config_manifest,
-  #   local.spegel_manifest
-  # ]
-
   controlplane_configuration = [
     {
       apiVersion = "v1alpha1"
@@ -26,7 +14,7 @@ locals {
       name       = "tailscale"
       environment = [
         "TS_AUTHKEY=${var.tailscale_authkey}",
-        "TS_ROUTES=${local.network_cidrs.infra}",
+        "TS_ROUTES=${local.network.cluster}",
       ]
     },
     {
@@ -42,8 +30,8 @@ locals {
     {
       apiVersion     = "v1alpha1"
       kind           = "KubeNetworkConfig"
-      podSubnets     = [local.network_cidrs.k8s_pods]
-      serviceSubnets = [local.network_cidrs.k8s_services]
+      podSubnets     = [local.network.k8s.pods]
+      serviceSubnets = [local.network.k8s.services]
       # NOTE:
       # The maximum node count in the node subnets would cause ip exhaustion if the
       # default pod count (~110) for k8s was used. Since the cluster pod cidr allocated
@@ -64,7 +52,7 @@ locals {
       apiVersion = "v1alpha1"
       kind       = "KubeNodeConfig"
       nodeIP = {
-        validSubnets = [local.network_cidrs.controlplane]
+        validSubnets = [local.network.cluster]
       }
       annotations = {
         "tuppr.home-operations.com/factory-url" = "factory.talos.dev/hcloud-installer"
@@ -80,7 +68,7 @@ locals {
         # REF: https://github.com/kubernetes/enhancements/pull/4411#:~:text=When%20the%20feature%20gate%20%60RotateKubeletServerCertificate%60%20is%20true%2C%20then%20%60ServerTLSBootstrap%60%20is%20also%20required%20to%20be%20true%2E,-To
         serverTLSBootstrap = true
       }
-      clusterDNS = [cidrhost(local.network_cidrs.k8s_services, 10)]
+      clusterDNS = [cidrhost(local.network.k8s.services, 10)]
       extraArgs = {
         cloud-provider = "external"
       }
@@ -119,7 +107,7 @@ locals {
           enabled = true
         }
         etcd = {
-          advertisedSubnets = [local.network_cidrs.controlplane]
+          advertisedSubnets = [local.network.cluster]
         }
       }
     }
@@ -163,7 +151,7 @@ locals {
         # if this isn't set on worker nodes, kubelet on worker nodes will
         # try to reach kube-dns on the hardcoded original config which would
         # cause them to timeout with an old ip.
-        clusterDNS = [cidrhost(local.network_cidrs.k8s_services, 10)]
+        clusterDNS = [cidrhost(local.network.k8s.services, 10)]
         extraArgs = {
           cloud-provider = "external"
         }

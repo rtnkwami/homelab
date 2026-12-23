@@ -9,10 +9,6 @@ variable "oidc" {
   })
 }
 
-variable "network_cidr" {
-  type = string
-}
-
 variable "controlplane_server_type" {
   type = string
 }

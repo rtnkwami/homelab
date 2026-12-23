@@ -30,8 +30,8 @@ resource "kubectl_manifest" "cluster_autoscaler_config" {
           }
           nodeConfigs = {
             for pool in local._autoscaler_nodepools : pool.name => {
-              cloudInit     = data.talos_machine_configuration.worker[pool.name].machine_configuration
-              subnetIPRange = pool.subnet
+              firewalls = [hcloud_firewall.cluster.id]
+              cloudInit = data.talos_machine_configuration.worker[pool.name].machine_configuration
               labels = merge(
                 # NOTE: Although this label is added by default via the k8s control plane, cluster autoscaler
                 # sees only the current labels of a node template and not the potential labels. As such,

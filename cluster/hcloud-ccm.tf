@@ -26,14 +26,14 @@ resource "helm_release" "hcloud_ccm" {
       # - https://docs.cilium.io/en/stable/network/concepts/routing/#id4
       networking = {
         enabled     = true
-        clusterCIDR = local.network_cidrs.k8s_pods
+        clusterCIDR = local.network.k8s.pods
       }
       env = {
         HCLOUD_LOAD_BALANCERS_ENABLED      = { value = "true" }
         HCLOUD_LOAD_BALANCERS_NETWORK_ZONE = { value = "eu-central" }
         # keep k8s traffic on the private network
         HCLOUD_LOAD_BALANCERS_USE_PRIVATE_IP          = { value = "true" }
-        HCLOUD_LOAD_BALANCERS_PRIVATE_SUBNET_IP_RANGE = { value = hcloud_network_subnet.infra.ip_range }
+        HCLOUD_LOAD_BALANCERS_PRIVATE_SUBNET_IP_RANGE = { value = hcloud_network_subnet.cluster.ip_range }
         # it is possible that ipv6 config can conflict with the proxy protocol setting
         HCLOUD_LOAD_BALANCERS_DISABLE_IPV6 = { value = "true" }
         # do not allow traffic that should be external to be routable via the private network of the load balancer
