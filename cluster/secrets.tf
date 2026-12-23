@@ -79,7 +79,7 @@ resource "kubectl_manifest" "talos_worker_machineconfig" {
     kind       = "Secret"
     metadata = {
       name      = "talos-worker-machineconfig"
-      namespace = "flux-system"
+      namespace = "kube-system"
     }
     stringData = {
       "worker.yaml" = data.talos_machine_configuration.worker.machine_configuration
