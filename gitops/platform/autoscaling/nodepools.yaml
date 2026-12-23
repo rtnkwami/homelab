@@ -14,6 +14,9 @@ spec:
       name: karpenter
       namespace: kube-system
       ready: true
+  commonMetadata:
+    annotations:
+      fluxcd.controlplane.io/prune: disabled
   steps:
     - name: create-default-node-class
       resources:
